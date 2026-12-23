@@ -2,6 +2,16 @@
 
 Gives your theater of the mind scenes faces, weather and light. It is a stage for Foundry VTT v14 with no map and no dialogue box: you still tell the story and play it out loud, and everyone can see who is there. The GM brings actors on stage, places and frames them, and adds effects. Every player sees the same stage. Players talk as usual, and a name plate under each character shows who is who.
 
+![Three characters on stage in front of a sunset, with light and dust](https://srpmango.com/static/w/readme-stage.webp)
+
+<table>
+  <tr>
+    <td valign="top" width="33%"><img src="https://srpmango.com/static/w/readme-stage-2.webp" alt="Framing"><br><b>Framing</b><br>Full, half or bust. Drag to move, mirror, or single someone out.</td>
+    <td valign="top" width="33%"><img src="https://srpmango.com/static/w/readme-stage-3.webp" alt="Backdrop and light"><br><b>Backdrop and light</b><br>An image, a video or the scene's own art, with grading, backlight and rim light.</td>
+    <td valign="top" width="33%"><img src="https://srpmango.com/static/w/readme-stage-4.webp" alt="Character effects"><br><b>Character effects</b><br>Each with its own strength, and more for the whole scene.</td>
+  </tr>
+</table>
+
 ## Install
 
 In Foundry's **Add-on Modules** tab press **Install Module** and paste this into **Manifest URL**:
@@ -93,6 +103,8 @@ With "reduce motion" switched on in the system, the stage shows still pictures.
 ## License
 
 The code is under the [MIT License](LICENSE). The pixel art effects are from [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, see `scripts/vendor/pixelfx/`). Made with the help of AI (Claude).
+
+The pictures in this README are not covered by the MIT License. Figures in the pictures: stage costume designs by Wilhelm (William Charles Pitcher, 1858-1925), © Victoria and Albert Museum, London. Backdrops: photos by Dimitri Iakymuk, Mio Ito, Nick Scheerbart and others on [Unsplash](https://unsplash.com/license).
 
 ## Tests
 
