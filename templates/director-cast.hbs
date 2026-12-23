@@ -1,0 +1,75 @@
+<section class="scs-cast-tab">
+  <div class="scs-scroll">
+    {{#if cast.onStage.length}}
+    <ul class="scs-rows scs-on-stage" aria-label="{{localize "SRPSTAGE.OnStage"}}">
+      {{#each cast.onStage}}
+      <li class="scs-row on{{#if detail}} open{{/if}}{{#if fresh}} fresh{{/if}}" data-actor-id="{{id}}">
+        <div class="scs-row-bar">
+          <button type="button" id="scs-who-{{id}}" class="scs-row-main" data-tooltip-direction="LEFT" data-action="openActor" aria-expanded="{{#if detail}}true{{else}}false{{/if}}"{{#if fresh}} data-tooltip="{{localize "SRPSTAGE.NotShownYet"}}"{{/if}}>
+            <span class="scs-thumb"><img src="{{img}}" alt=""></span>
+            <span class="scs-row-name">{{name}}</span>
+          </button>
+          <button type="button" id="scs-spot-{{id}}" class="scs-icon{{#if spotlight}} lit{{/if}}" data-action="spotlight" aria-pressed="{{spotlight}}" data-tooltip="{{localize "SRPSTAGE.Spotlight"}}" aria-label="{{labels.spotlight}}"><i class="fa-regular fa-lightbulb" inert></i></button>
+          <button type="button" id="scs-plate-{{id}}" class="scs-icon{{#if showName}} lit{{/if}}" data-action="toggleName" aria-pressed="{{showName}}" data-tooltip="{{localize "SRPSTAGE.NamePlate"}}" aria-label="{{labels.plate}}"><i class="fa-regular fa-tag" inert></i></button>
+          <button type="button" id="scs-off-{{id}}" class="scs-icon" data-action="takeOff" data-tooltip="{{localize "SRPSTAGE.TakeOff"}}" aria-label="{{labels.takeOff}}"><i class="fa-regular fa-xmark" inert></i></button>
+        </div>
+        {{#with detail}}
+        <div class="scs-detail">
+          <div class="scs-seg" role="group" aria-label="{{localize "SRPSTAGE.Framing"}}">
+            {{#each frames}}
+            <button type="button" id="scs-frame-{{value}}" class="{{#if active}}active{{/if}}" data-action="frame" data-value="{{value}}" aria-pressed="{{active}}">{{label}}</button>
+            {{/each}}
+          </div>
+          <label class="scs-range"><span>{{localize "SRPSTAGE.Size"}}</span><output>{{sizePct}}%</output>
+            <input type="range" name="size" min="{{sizeMin}}" max="{{sizeMax}}" step="0.01" value="{{size}}" aria-label="{{localize "SRPSTAGE.Size"}}">
+          </label>
+          <div class="scs-four">
+            <button type="button" id="scs-mirror" class="{{#if mirror}}active{{/if}}" data-action="mirror" aria-pressed="{{mirror}}">{{localize "SRPSTAGE.Mirror"}}</button>
+            <button type="button" id="scs-back" data-action="back">{{localize "SRPSTAGE.ToBack"}}</button>
+            <button type="button" id="scs-front" data-action="front">{{localize "SRPSTAGE.ToFront"}}</button>
+            <button type="button" id="scs-reset" data-action="resetPlace" data-tooltip="{{localize "SRPSTAGE.ResetPlace"}}">{{localize "SRPSTAGE.Reset"}}</button>
+          </div>
+          <file-picker name="art" type="imagevideo" value="{{art}}" data-tooltip="{{localize "SRPSTAGE.Art"}}"></file-picker>
+          <input type="text" name="displayName" value="{{displayName}}" aria-label="{{localize "SRPSTAGE.DisplayName"}}" data-tooltip="{{localize "SRPSTAGE.DisplayName"}}" autocomplete="off">
+          <div class="scs-seg" role="group" aria-label="{{localize "SRPSTAGE.CensorLabel"}}">
+            {{#each censors}}
+            <button type="button" id="scs-censor-{{value}}" class="{{#if active}}active{{/if}}" data-action="censor" data-value="{{value}}" aria-pressed="{{active}}" aria-label="{{tooltip}}" data-tooltip="{{tooltip}}">{{label}}</button>
+            {{/each}}
+          </div>
+        </div>
+        {{/with}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    {{#each cast.sections}}
+    <section class="scs-group" data-group="{{id}}" style="--depth: {{depth}}">
+      {{#if folder}}
+      <button type="button" id="scs-folder-{{id}}" class="scs-group-head scs-folder" data-action="toggleFolder" data-folder-id="{{id}}" aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}">
+        <i class="fa-regular {{#if collapsed}}fa-folder{{else}}fa-folder-open{{/if}}" inert></i> <span>{{label}}</span>
+      </button>
+      {{else}}
+      <h4 class="scs-group-head">{{label}}</h4>
+      {{/if}}
+      {{#if rows.length}}
+      <ul class="scs-rows">
+        {{#each rows}}
+        <li class="scs-row" data-actor-id="{{id}}">
+          <button type="button" id="scs-add-{{id}}" class="scs-row-main" data-tooltip-direction="LEFT" data-action="bringOn" aria-label="{{addLabel}}" data-tooltip="{{localize "SRPSTAGE.BringOn"}}">
+            <span class="scs-thumb"><img src="{{img}}" alt=""></span>
+            <span class="scs-row-name">{{name}}</span>
+            <i class="fa-regular fa-plus" inert></i>
+          </button>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </section>
+    {{/each}}
+    {{#if cast.empty}}<p class="scs-empty">{{localize "SRPSTAGE.NoActors"}}</p>{{/if}}
+  </div>
+  <footer class="scs-foot">
+    <button type="button" id="scs-names" data-action="toggleNames">{{cast.namesLabel}}</button>
+    <button type="button" id="scs-clear" data-action="clearStage">{{localize "SRPSTAGE.ClearStage"}}</button>
+  </footer>
+</section>

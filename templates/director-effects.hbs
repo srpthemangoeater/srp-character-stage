@@ -1,0 +1,112 @@
+{{#*inline "seg"}}
+<div class="scs-seg" role="group" aria-label="{{localize label}}">
+  {{#each options}}
+  <button type="button" id="scs-fx-{{../control}}-{{value}}" class="{{#if active}}active{{/if}}" data-action="effects" data-do="set" data-control="{{../control}}" data-value="{{value}}" aria-pressed="{{active}}">{{localize label}}</button>
+  {{/each}}
+</div>
+{{/inline}}
+{{#*inline "range"}}
+<label class="scs-range"><span>{{localize label}}</span><output>{{value}}%</output>
+  <input type="range" name="fx.{{control}}" data-control="{{control}}" data-unit="%" min="{{min}}" max="{{max}}" value="{{value}}" aria-label="{{localize label}}">
+</label>
+{{/inline}}
+{{#*inline "colors"}}
+<div class="scs-swatches" role="group" aria-label="{{localize "SRPSTAGE.ColorOf"}}{{#if label}}: {{localize label}}{{/if}}">
+  {{#each swatches}}
+  <button type="button" id="scs-fx-{{../control}}-{{@index}}" class="scs-swatch{{#unless value}} scs-own{{/unless}}{{#if active}} active{{/if}}"{{#if value}} style="--swatch: {{value}}" data-value="{{value}}"{{/if}} data-action="effects" data-do="set" data-control="{{../control}}" aria-pressed="{{active}}" aria-label="{{localize label}}" data-tooltip="{{localize label}}"></button>
+  {{/each}}
+  <label class="scs-swatch scs-any{{#if custom.active}} active{{/if}}" data-tooltip="{{localize "SRPSTAGE.AnyColor"}}"><input type="color" name="fx.{{control}}" data-control="{{control}}" value="{{custom.value}}" aria-label="{{localize "SRPSTAGE.AnyColor"}}"></label>
+</div>
+{{/inline}}
+<section class="scs-effects-tab" data-target="{{effects.drawnFor.target}}" data-key="{{effects.drawnFor.key}}" data-phase="{{effects.drawnFor.phase}}">
+  {{#with effects}}
+  {{> "modules/srp-character-stage/templates/director-targets.hbs" part="effects"}}
+  <div class="scs-phases">
+    <div class="scs-seg" role="group">
+      {{#each tabs}}
+      <button type="button" id="scs-fx-tab-{{id}}" class="{{#if active}}active{{/if}}" data-action="effects" data-do="tab" data-value="{{id}}" aria-pressed="{{active}}">{{localize label}}{{#if count}}<span class="scs-count" aria-label="{{countLabel}}">{{count}}</span>{{/if}}</button>
+      {{/each}}
+    </div>
+  </div>
+  <div class="scs-scroll scs-tiles-scroll">
+    {{#if backdrops}}
+    <div class="scs-tiles scs-backdrops" role="group" aria-label="{{localize "SRPSTAGE.Backdrop"}}">
+      {{#each backdrops}}
+      <button type="button" id="scs-backdrop-{{value}}" class="scs-tile{{#if on}} on{{/if}}" data-action="effects" data-do="backdrop" data-value="{{value}}" aria-pressed="{{on}}"{{#if disabled}} aria-disabled="true"{{/if}}{{#if tooltip}} data-tooltip-text="{{tooltip}}"{{/if}}>
+        {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="{{icon}}" inert></i>{{/if}}
+        <span>{{localize (concat "SRPSTAGE." label)}}</span>
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+    <div class="scs-tiles{{#if transition}} scs-kinds{{/if}}" data-tiles>
+      {{#each tiles}}
+      <button type="button" id="scs-tile-{{key}}" class="scs-tile{{#if on}} on{{/if}}{{#if current}} current{{/if}}" data-action="effects" data-do="tile" data-value="{{key}}" data-tile="{{tile}}"{{#unless press}} aria-pressed="{{on}}"{{/unless}}{{#if pixel}} aria-label="{{localize "SRPSTAGE.Pixel.Label" name=(localize label)}}"{{/if}}{{#if disabled}} aria-disabled="true" data-tooltip="{{localize "SRPSTAGE.NeedsBackdrop"}}" aria-description="{{localize "SRPSTAGE.NeedsBackdrop"}}"{{/if}}>
+        {{#if pixel}}<b class="scs-pixel" aria-hidden="true">{{localize "SRPSTAGE.Pixel.Tag"}}</b>{{/if}}
+        <span>{{localize label}}</span>
+      </button>
+      {{/each}}
+    </div>
+  </div>
+  {{#with panel}}
+  <div class="scs-panel" role="group" aria-label="{{localize title}}">
+    {{#if time}}
+    <label class="scs-range"><span>{{localize time.label}}</span><output>{{time.value}} s</output>
+      <input type="range" name="fx.seconds" data-control="seconds" data-unit=" s" min="{{time.min}}" max="{{time.max}}" step="{{time.step}}" value="{{time.value}}" aria-label="{{localize time.label}}">
+    </label>
+    <div class="scs-line"><span>{{localize color.label}}</span>{{> colors color}}</div>
+    {{/if}}
+    {{#if main}}
+    <div class="scs-main-row">
+      <label class="scs-range"><span class="scs-panel-title">{{localize title}}</span><output>{{main.value}}%</output>
+        <input type="range" name="fx.strength" data-control="strength" data-unit="%" min="{{main.min}}" max="{{main.max}}" value="{{main.value}}" aria-label="{{../strengthLabel}}">
+      </label>
+      {{#each beside}}{{> range this}}{{/each}}
+      <button type="button" id="scs-fx-off" class="scs-icon" data-action="effects" data-do="off" data-tooltip="{{localize "SRPSTAGE.TurnOff"}}" aria-label="{{localize "SRPSTAGE.TurnOff"}}"><i class="fa-regular fa-xmark" inert></i></button>
+    </div>
+    {{/if}}
+    {{#if choice}}{{> seg choice}}{{/if}}
+    {{#if more.length}}<div class="scs-ranges">{{#each more}}{{> range this}}{{/each}}</div>{{/if}}
+    {{#if wet}}
+    <label class="scs-check"{{#if wet.disabled}} data-tooltip="{{localize "SRPSTAGE.NeedsBackdrop"}}"{{/if}}><input type="checkbox" name="fx.wet" data-control="wet"{{#if wet.on}} checked{{/if}}{{#if wet.disabled}} disabled{{/if}}><span>{{localize "SRPSTAGE.WetGlass"}}</span></label>
+    {{/if}}
+    {{#if soak}}
+    <label class="scs-check"><input type="checkbox" name="fx.soakCast" data-control="soakCast"{{#if soak.on}} checked{{/if}}{{#if soak.disabled}} disabled{{/if}}><span>{{localize "SRPSTAGE.WetCast"}}</span></label>
+    {{/if}}
+    {{#each segs}}
+    <div class="scs-line"><span>{{localize label}}</span>{{> seg this}}</div>
+    {{/each}}
+    {{#with center}}
+    <label class="scs-line"><span>{{localize label}}</span>
+      <select name="fx.center" data-control="center">
+        {{#each options}}<option value="{{value}}"{{#if active}} selected{{/if}}>{{#if name}}{{name}}{{else}}{{localize label}}{{/if}}</option>{{/each}}
+      </select>
+    </label>
+    {{/with}}
+    {{#with auto}}
+    <div class="scs-auto">
+      <label class="scs-check"><input type="checkbox" name="fx.{{control}}" data-control="{{control}}"{{#if on}} checked{{/if}}><span>{{localize "SRPSTAGE.AutoColor"}}</span></label>
+      {{#each sides}}<span class="scs-strip" role="img" data-strip="{{side}}" aria-label="{{localize label}}" data-tooltip="{{localize label}}"></span>{{/each}}
+    </div>
+    {{/with}}
+    {{#each lights}}
+    <div class="scs-line"><span>{{localize label}}</span>{{> colors this}}</div>
+    {{/each}}
+    {{#if color}}{{#unless time}}{{> colors color}}{{/unless}}{{/if}}
+  </div>
+  {{/with}}
+  {{#if transition}}
+  {{#if (or canPreview takeOffLabel)}}
+  <footer class="scs-foot scs-tab-foot">
+    {{#if canPreview}}<button type="button" id="scs-fx-preview" data-action="effects" data-do="preview">{{localize "SRPSTAGE.Preview"}}</button>{{/if}}
+    {{#if takeOffLabel}}<button type="button" id="scs-fx-take-off" class="scs-go scs-end" data-action="effects" data-do="takeOff" aria-label="{{takeOffLabel}}">{{localize "SRPSTAGE.TakeOff"}}</button>{{/if}}
+  </footer>
+  {{/if}}
+  {{else}}
+  <footer class="scs-foot scs-tab-foot">
+    <button type="button" id="scs-fx-clear" data-action="effects" data-do="clear" data-tooltip-text="{{clearLabel}}" aria-label="{{clearLabel}}"{{#unless count}} disabled{{/unless}}>{{localize "SRPSTAGE.Clear"}}</button>
+    <button type="button" id="scs-fx-clear-all" data-action="effects" data-do="clearAll" data-tooltip="{{localize "SRPSTAGE.ClearAllHow"}}"{{#unless total}} disabled{{/unless}}>{{localize "SRPSTAGE.ClearAll"}}</button>
+  </footer>
+  {{/if}}
+  {{/with}}
+</section>

@@ -1,0 +1,9 @@
+<div class="scs-targets" role="group" aria-label="{{localize "SRPSTAGE.EffectsOn"}}">
+  {{#each targets}}
+  <button type="button" id="scs-{{../part}}-target-{{id}}" class="scs-target{{#if active}} active{{/if}}{{#if fresh}} fresh{{/if}}" data-action="{{../part}}" data-do="target" data-value="{{id}}" aria-pressed="{{active}}" data-tooltip-text="{{#if name}}{{name}}{{else}}{{localize label}}{{/if}}">
+    <span class="scs-thumb{{#unless name}} scs-scene-thumb{{/unless}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-regular fa-image" inert></i>{{/if}}</span>
+    <span class="scs-target-name">{{#if name}}{{name}}{{else}}{{localize label}}{{/if}}</span>
+    {{#if count}}<span class="scs-count" aria-label="{{countLabel}}">{{count}}</span>{{/if}}
+  </button>
+  {{/each}}
+</div>

@@ -1,0 +1,37 @@
+<section class="scs-presets-tab" data-target="{{presets.target}}">
+  {{#with presets}}
+  {{> "modules/srp-character-stage/templates/director-targets.hbs" part="presets"}}
+  <div class="scs-scroll scs-tiles-scroll">
+    <div class="scs-tiles scs-presets" data-tiles>
+      {{#each tiles}}
+      <button type="button" id="scs-preset-{{id}}" class="scs-tile{{#if on}} on{{/if}}" data-action="presets" data-do="preset" data-value="{{id}}" data-tile="preset:{{id}}" aria-pressed="{{on}}"{{#if name}} data-tooltip-text="{{name}}"{{/if}}>
+        <span>{{#if name}}{{name}}{{else}}{{localize label}}{{/if}}</span>
+      </button>
+      {{/each}}
+    </div>
+  </div>
+  {{#if (or canSave canDelete)}}
+  <div class="scs-panel">
+    {{#if canSave}}
+    <div class="scs-save">
+      <input type="text" name="presetName" value="{{name}}" maxlength="{{nameLength}}" placeholder="{{localize "SRPSTAGE.SavePreset"}}" aria-label="{{localize "SRPSTAGE.PresetName"}}" autocomplete="off">
+      <button type="button" id="scs-preset-save" class="scs-go" data-action="presets" data-do="save"{{#unless canSaveNow}} disabled{{/unless}}>{{localize "SRPSTAGE.Save"}}</button>
+    </div>
+    {{else if deleting}}
+    <div class="scs-save" role="group" aria-label="{{deleting}}">
+      <span>{{deleting}}</span>
+      <button type="button" id="scs-preset-keep" data-action="presets" data-do="keep">{{localize "SRPSTAGE.Cancel"}}</button>
+      <button type="button" id="scs-preset-delete" class="scs-go" data-action="presets" data-do="delete">{{localize "SRPSTAGE.Delete"}}</button>
+    </div>
+    {{else}}
+    <button type="button" id="scs-preset-ask" class="scs-wide" data-action="presets" data-do="askDelete">{{localize "SRPSTAGE.DeletePreset"}}</button>
+    {{/if}}
+  </div>
+  {{/if}}
+  <footer class="scs-foot scs-tab-foot">
+    <button type="button" id="scs-preset-clear" data-action="presets" data-do="clear" data-tooltip-text="{{clearLabel}}" aria-label="{{clearLabel}}"{{#unless count}} disabled{{/unless}}>{{localize "SRPSTAGE.Clear"}}</button>
+    <button type="button" id="scs-preset-clear-all" data-action="presets" data-do="clearAll" data-tooltip="{{localize "SRPSTAGE.ClearAllHow"}}"{{#unless total}} disabled{{/unless}}>{{localize "SRPSTAGE.ClearAll"}}</button>
+    <button type="button" id="scs-preset-adjust" class="scs-end" data-action="presets" data-do="adjust"{{#unless count}} disabled{{/unless}}>{{localize "SRPSTAGE.AdjustPreset"}}</button>
+  </footer>
+  {{/with}}
+</section>

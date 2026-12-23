@@ -1,0 +1,5 @@
+<nav class="scs-tabs" aria-label="{{localize "SRPSTAGE.Director.Title"}}">
+  {{#each tabs}}
+  <button type="button" id="scs-tab-{{id}}" class="scs-tab{{#if active}} active{{/if}}" data-action="switchTab" data-tab="{{id}}" aria-pressed="{{active}}">{{label}}</button>
+  {{/each}}
+</nav>

@@ -1,0 +1,4 @@
+<footer class="scs-foot scs-studio-bar{{#if studio.ask}} asking{{/if}}" role="group" aria-label="{{localize "SRPSTAGE.Studio.Label"}}"{{#unless studio.on}} hidden{{/unless}}>
+  <button type="button" id="scs-undo" data-action="undoDraft"{{#unless studio.dirty}} disabled{{/unless}}>{{studio.undoLabel}}</button>
+  <button type="button" id="scs-show" class="scs-go" data-action="showDraft"{{#unless studio.dirty}} disabled{{/unless}}>{{localize "SRPSTAGE.Studio.Show"}}</button>
+</footer>

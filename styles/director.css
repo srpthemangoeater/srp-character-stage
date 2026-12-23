@@ -1,0 +1,312 @@
+/*
+ * The Director window and the "Players see" screen. Colours are Foundry's own, so that they follow the
+ * interface theme and the game system; surfaces are tints of the text colour, for dark and light alike.
+ */
+@import url("director-effects.css");
+
+.scs-director {
+  --scs-accent: var(--color-warm-1);
+  /* the accent as the colour of an icon or a word */
+  --scs-accent-ink: light-dark(color-mix(in srgb, var(--color-warm-1) 65%, #000), var(--color-warm-1));
+  --scs-on: var(--color-warm-2);
+  --scs-on-text: var(--color-light-1);
+  --scs-text: var(--color-text-primary);
+  --scs-muted: var(--color-text-secondary);
+  --scs-line: color-mix(in srgb, var(--scs-text) 16%, transparent);
+  --scs-edge: color-mix(in srgb, var(--scs-text) 34%, transparent);
+  --scs-surface: color-mix(in srgb, var(--scs-text) 6%, transparent);
+  --scs-surface-open: color-mix(in srgb, var(--scs-on) 14%, transparent);
+}
+/* --scs-top is where the window is (director.mjs): it ends above the bottom of the screen. */
+body:not(.detached) .application.scs-director {
+  min-width: 340px;
+  max-height: max(340px, calc(100vh - var(--scs-top, 0px) - 12px));
+}
+body:not(.detached) .application.scs-director:is(.minimizing, .minimized, .maximizing) { min-width: unset; }
+.scs-director .window-content {
+  gap: 0;
+  padding: 0;
+  color: var(--scs-text);
+  font-size: var(--font-size-15);
+}
+.scs-director [hidden] { display: none !important; }
+
+/* Every button in the window, unless told otherwise below. */
+.scs-director .window-content button {
+  min-width: 0;
+  min-height: 38px;
+  height: auto;
+  margin: 0;
+  padding: 0 10px;
+  gap: 7px;
+  border: 1px solid var(--scs-edge);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--scs-text);
+  font-size: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  text-shadow: none;
+}
+.scs-director .window-content button:hover:not(:disabled) { border-color: var(--scs-accent); box-shadow: none; }
+.scs-director .window-content button:disabled { opacity: 0.4; cursor: default; }
+/* Foundry outlines a button that was clicked or is active; here only the keyboard does. */
+.scs-director button:is(:focus, .active):not(:focus-visible) { outline: none; box-shadow: none; }
+.scs-director :is(button, input[type="range"]):focus-visible {
+  outline: 2px solid var(--scs-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.scs-director .scs-scroll :focus-visible,
+.scs-director .scs-tabs :focus-visible { outline-offset: -2px; }
+
+/* The title bar: Studio and Open beside Foundry's own buttons. */
+.scs-director .window-header button.scs-studio,
+.scs-director .window-header button.scs-open {
+  flex: none;
+  width: auto;
+  height: 28px;
+  min-height: 0;
+  gap: 7px;
+  font-family: inherit;
+  font-size: var(--font-size-14);
+  font-weight: 500;
+}
+.scs-director .window-header button.scs-studio { padding: 0 4px; color: var(--color-light-4); }
+.scs-director .window-header button.scs-studio[aria-checked="true"] { color: var(--color-light-1); }
+.scs-director .window-header button.scs-open {
+  min-width: 82px;
+  margin: 0 4px;
+  padding: 0 9px;
+  border: 1px solid var(--color-light-6);
+  border-radius: 4px;
+  color: var(--color-light-4);
+}
+.scs-director .window-header button.scs-open[aria-pressed="true"] {
+  border-color: var(--scs-on);
+  background: var(--scs-on);
+  color: var(--scs-on-text);
+}
+.scs-director .window-header :is(.scs-studio, .scs-open):hover { color: var(--color-light-1); }
+/* Foundry folds the window at a double click on anything that isn't a button itself. */
+.scs-director .window-header :is(.scs-studio, .scs-open) > * { pointer-events: none; }
+.scs-director .scs-switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-light-1) 22%, transparent);
+  transition: background-color 0.15s;
+}
+.scs-director .scs-switch::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-light-4);
+  transition: transform 0.15s;
+}
+.scs-director [aria-checked="true"] > .scs-switch { background: var(--scs-accent); }
+.scs-director [aria-checked="true"] > .scs-switch::after { transform: translateX(14px); background: var(--color-cool-5); }
+
+.scs-director .scs-tabs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--scs-line);
+}
+.scs-director .window-content .scs-tab {
+  min-height: 44px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--scs-muted);
+  font-size: 17px;
+  font-weight: 600;
+}
+.scs-director .window-content .scs-tab.active { border-bottom-color: var(--scs-accent); color: var(--color-text-emphatic); }
+
+/* Fields and groups of buttons, in every tab. */
+.scs-director .window-content input:is([type="search"], [type="text"]) {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--scs-line);
+  background: var(--scs-surface);
+  color: var(--scs-text);
+  font-size: inherit;
+  text-align: left;
+}
+.scs-director .window-content input::placeholder { color: var(--scs-muted); opacity: 0.8; }
+.scs-director .window-content input:is([type="search"], [type="text"]):focus { outline: 2px solid var(--scs-accent); }
+.scs-director .scs-seg { display: flex; }
+.scs-director .scs-seg button { flex: 1; padding: 0 6px; margin-left: -1px; border-color: var(--scs-line); border-radius: 0; color: var(--scs-muted); }
+.scs-director .scs-seg button:first-child { margin-left: 0; border-radius: 4px 0 0 4px; }
+.scs-director .scs-seg button:last-child { border-radius: 0 4px 4px 0; }
+.scs-director .scs-seg button:hover { position: relative; color: var(--scs-text); }
+.scs-director .scs-seg button.active,
+.scs-director .window-content .scs-go {
+  position: relative;
+  border-color: var(--scs-on);
+  background: var(--scs-on);
+  color: var(--scs-on-text);
+}
+.scs-director .scs-range { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; }
+.scs-director .scs-range output { color: var(--scs-muted); font-variant-numeric: tabular-nums; }
+.scs-director .scs-range input {
+  --range-track-color: linear-gradient(to right, var(--scs-accent) var(--scs-fill, 0%), var(--scs-edge) 0);
+  --range-thumb-background-color: var(--scs-accent);
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+}
+.scs-director .scs-range input::-webkit-slider-runnable-track { height: 6px; border: 0; border-radius: 3px; }
+.scs-director .scs-range input::-moz-range-track { height: 6px; border: 0; border-radius: 3px; }
+.scs-director .scs-range input::-webkit-slider-thumb { width: 16px; height: 16px; border-radius: 50%; }
+.scs-director .scs-range input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; }
+
+/* Cast */
+.scs-director .scs-cast-tab { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.scs-director .scs-search { flex: none; padding: 10px 12px 8px; }
+.scs-director .scs-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 12px 12px;
+  scroll-padding: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scs-edge) transparent;
+}
+.scs-director .scs-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.scs-director .scs-row { margin: 0; border-radius: 4px; }
+.scs-director .scs-on-stage { gap: 4px; }
+.scs-director .scs-on-stage + .scs-group { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--scs-line); }
+.scs-director .scs-row.on { background: var(--scs-surface); }
+.scs-director .scs-row.open { background: var(--scs-surface-open); }
+.scs-director .scs-row-bar { display: flex; align-items: center; padding-right: 4px; }
+.scs-director .window-content .scs-row-main {
+  flex: 1;
+  width: 100%;
+  min-height: 48px;
+  gap: 12px;
+  padding: 3px 8px 3px 4px;
+  border: 0;
+  justify-content: flex-start;
+  text-align: left;
+}
+.scs-director .scs-row-main:hover { background: var(--scs-surface); }
+.scs-director .scs-row.on .scs-row-main { font-size: var(--font-size-16); }
+.scs-director .scs-row:not(.on) .scs-row-main { min-height: 46px; gap: 8px; padding-right: 14px; color: var(--scs-muted); }
+.scs-director .scs-row:not(.on) .scs-row-main > i { color: var(--scs-accent-ink); font-size: 18px; }
+.scs-director .scs-thumb {
+  flex: none;
+  display: block;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border: 1px solid var(--scs-line);
+  border-radius: 4px;
+  background: var(--scs-surface);
+}
+/* on in the draft, not yet for players */
+.scs-director .scs-row.fresh .scs-thumb { border: 2px dashed var(--scs-muted); }
+.scs-director .scs-thumb img { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; object-position: 50% 9%; }
+.scs-director .scs-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scs-director .window-content .scs-icon {
+  flex: none;
+  width: 38px;
+  padding: 0;
+  border: 0;
+  color: color-mix(in srgb, var(--scs-muted) 65%, transparent);
+  font-size: 18px;
+}
+.scs-director .window-content .scs-icon:hover { color: var(--color-text-emphatic); }
+.scs-director .window-content .scs-icon.lit { color: var(--scs-accent-ink); }
+.scs-director .scs-detail { display: flex; flex-direction: column; gap: 10px; padding: 4px 10px 12px; }
+.scs-director .scs-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.scs-director .scs-four button { padding: 0; border-color: var(--scs-line); font-size: var(--font-size-14); }
+.scs-director .scs-four button.active { border-color: var(--scs-accent); color: var(--scs-accent-ink); }
+.scs-director .scs-detail file-picker { display: flex; gap: 6px; border: 0; background: none; }
+.scs-director .scs-detail file-picker button { flex: none; width: 38px; padding: 0; border-color: var(--scs-line); }
+
+.scs-director .scs-group { margin-left: calc(var(--depth, 0) * 14px); }
+.scs-director .window-content .scs-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  color: var(--scs-muted);
+  font-family: inherit;
+  font-size: var(--font-size-14);
+  font-variant: normal;
+  font-weight: 600;
+  text-align: left;
+  text-transform: none;
+}
+.scs-director .scs-group-head.scs-folder:hover { background: var(--scs-surface); color: var(--scs-text); }
+.scs-director .scs-folder span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scs-director .scs-empty { margin: 0; padding: 8px 4px; color: var(--scs-muted); }
+
+.scs-director .scs-foot { flex: none; display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--scs-line); }
+.scs-director .scs-foot button { flex: 1; }
+/* Undo, or Discard, and Show to players: one bar for every tab. */
+.scs-director .scs-studio-bar { margin-top: auto; }
+.scs-director .scs-studio-bar.asking { border-top-color: var(--scs-accent); }
+.scs-director .scs-studio-bar button:first-child { flex: none; min-width: 92px; }
+.scs-director .window-content .scs-go { font-weight: 600; }
+
+/* What players see, while the GM works on a draft: over the stage, below everything of Foundry's. */
+#srp-character-stage-monitor {
+  position: fixed;
+  z-index: calc(var(--z-index-canvas) + 6);
+  overflow: hidden;
+  border: 1px solid var(--color-light-5);
+  border-radius: 4px;
+  background: #000;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+#srp-character-stage-monitor canvas { display: block; width: 100%; height: 100%; }
+#srp-character-stage-monitor b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 8px 2px;
+  background: var(--color-cool-5-90);
+  color: var(--color-light-4);
+  font-size: var(--font-size-13);
+  font-weight: 500;
+}
+#srp-character-stage-monitor span {
+  position: absolute;
+  bottom: max(7px, var(--scs-bar, 0%) + 3px);
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border: 1px solid var(--color-light-5);
+  border-radius: 2px;
+  background: var(--color-cool-5-90);
+  color: var(--color-light-3);
+  font-size: var(--font-size-10);
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+#srp-character-stage-monitor span.scs-shown { opacity: 1; }
+@media (max-width: 620px) { #srp-character-stage-monitor { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .scs-director .scs-switch,
+  .scs-director .scs-switch::after,
+  #srp-character-stage-monitor span { transition: none; }
+}

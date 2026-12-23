@@ -1,0 +1,290 @@
+/* Here and not in module.json: Foundry reads that only when it starts, so a new entry there would need a restart. */
+@import url("director.css");
+
+/* SRP Character Stage: above the canvas and token HUD, below Foundry's windows and UI columns.
+   The view sets --scs-t-… and --scs-move on this element: every time comes from tempo.mjs. */
+#srp-character-stage {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-index-canvas) + 5);
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity var(--scs-t-opening) ease-out, visibility 0s linear var(--scs-t-opening);
+}
+#srp-character-stage.scs-shown {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--scs-t-opening) ease-out;
+}
+#srp-character-stage.scs-plain { background: var(--color-cool-5-75); }
+
+#srp-character-stage .scs-backdrop { position: absolute; inset: 0; }
+#srp-character-stage .scs-backdrop-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  border: 0;
+}
+/* A backdrop that isn't there yet, or not any more. */
+#srp-character-stage .scs-backdrop-media {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--scs-t-backdrop) ease-out;
+}
+#srp-character-stage .scs-unseen { opacity: 0; }
+#srp-character-stage .scs-glow {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: -30%;
+  height: 120%;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(closest-side, #000, transparent);
+  transition: opacity var(--scs-t-effect) ease-out, background-color var(--scs-t-effect) ease-out;
+}
+#srp-character-stage .scs-cast { position: absolute; inset: 0; }
+/* Holds the per-actor light filters (light-filter.mjs); takes no space. */
+#srp-character-stage .scs-lights { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+#srp-character-stage .scs-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  z-index: 90;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-cool-5-75), transparent);
+}
+
+/* Actors: placement in fractions of the stage, art box sized by its aspect ratio. */
+#srp-character-stage .scs-actor {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  bottom: calc(var(--bottom) * 100%);
+  height: calc(var(--size) * 100%);
+  aspect-ratio: var(--ar, 0.684);
+  opacity: 0;
+  transform: translateX(-50%) translateY(4vh);
+  transform-origin: 50% 100%;
+  transition: left var(--scs-t-move) var(--scs-move), bottom var(--scs-t-move) var(--scs-move), height var(--scs-t-move) var(--scs-move),
+    transform var(--scs-t-move) var(--scs-move), opacity var(--scs-t-soft) ease-out, filter var(--scs-t-effect) ease-out;
+}
+#srp-character-stage .scs-actor.scs-in {
+  opacity: var(--fade, 1);
+  transform: translateX(-50%);
+}
+#srp-character-stage .scs-actor.scs-in.scs-spot { transform: translateX(-50%) scale(1.04); }
+#srp-character-stage .scs-actor.scs-dragging { transition: opacity var(--scs-t-soft) ease-out, filter var(--scs-t-effect) ease-out; }
+#srp-character-stage .scs-actor.scs-leaving { pointer-events: none; }
+#srp-character-stage.scs-gm .scs-actor { cursor: grab; }
+#srp-character-stage.scs-gm .scs-actor.scs-dragging { cursor: grabbing; }
+#srp-character-stage .scs-flip,
+#srp-character-stage .scs-motion { position: absolute; inset: 0; }
+#srp-character-stage .scs-mirror .scs-flip { transform: scaleX(-1); }
+#srp-character-stage .scs-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  border: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+#srp-character-stage .scs-broken .scs-art { visibility: hidden; }
+#srp-character-stage.scs-gm .scs-actor.scs-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--color-warm-1);
+  pointer-events: none;
+}
+
+/* Effect layers: clipped to the art's own shape through --art. */
+#srp-character-stage .scs-motion { transform-origin: 50% 100%; }
+#srp-character-stage .scs-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: var(--art);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  transition: opacity var(--scs-t-effect) ease-out, background-color var(--scs-t-effect) ease-out;
+}
+#srp-character-stage .scs-grade { z-index: 1; mix-blend-mode: color; }
+#srp-character-stage .scs-dark { z-index: 2; background: var(--color-cool-5); }
+#srp-character-stage .scs-gl {
+  z-index: 5;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  border: 0;
+  mask-image: none;
+  mix-blend-mode: screen;
+  animation-timing-function: steps(1);
+  animation-iteration-count: infinite;
+  transition: none;
+}
+#srp-character-stage .scs-gl-a { filter: saturate(4) hue-rotate(-60deg); animation-name: scs-glitch-a; }
+#srp-character-stage .scs-gl-b { filter: saturate(4) hue-rotate(150deg); animation-name: scs-glitch-b; }
+@keyframes scs-glitch-a {
+  0% { clip-path: inset(8% 0 78% 0); translate: -1.5vh 0; }
+  22% { clip-path: inset(40% 0 44% 0); translate: 2vh 0; }
+  47% { clip-path: inset(22% 0 62% 0); translate: -0.7vh 0; }
+  70% { clip-path: inset(68% 0 14% 0); translate: 1.3vh 0; }
+  100% { clip-path: inset(0 0 100% 0); translate: none; }
+}
+@keyframes scs-glitch-b {
+  0% { clip-path: inset(54% 0 30% 0); translate: 1.8vh 0; }
+  30% { clip-path: inset(12% 0 70% 0); translate: -2.2vh 0; }
+  58% { clip-path: inset(80% 0 6% 0); translate: 0.9vh 0; }
+  82% { clip-path: inset(34% 0 52% 0); translate: -1.1vh 0; }
+  100% { clip-path: inset(0 0 100% 0); translate: none; }
+}
+
+/* Motion: shake moves (translate), breathe swells from the feet (scale); placement is untouched. */
+@keyframes scs-shake {
+  0% { translate: calc(var(--scs-shake) * 1.33vh) 0; }
+  20% { translate: calc(var(--scs-shake) * -1.1vh) calc(var(--scs-shake) * 0.4vh); }
+  40% { translate: calc(var(--scs-shake) * 0.8vh) calc(var(--scs-shake) * -0.5vh); }
+  60% { translate: calc(var(--scs-shake) * -1.33vh) calc(var(--scs-shake) * 0.2vh); }
+  80% { translate: calc(var(--scs-shake) * 0.5vh) calc(var(--scs-shake) * 0.5vh); }
+  100% { translate: 0 0; }
+}
+@keyframes scs-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1 calc(1 + var(--scs-breathe) * 0.02); }
+}
+
+/* Name plates, in front of the scrim. */
+#srp-character-stage .scs-names { position: absolute; inset: 0; z-index: 100; pointer-events: none; }
+#srp-character-stage .scs-name {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  /* above the macro bar, and above a letterbox bar */
+  bottom: max(3.8vh, var(--scs-names-lift, 0px), var(--scs-bar, 0%) + min(1.6vh, var(--scs-bar, 0%)));
+  transform: translateX(-50%);
+  white-space: nowrap;
+  opacity: 0;
+  transition: left var(--scs-t-move) var(--scs-move), opacity var(--scs-t-soft) ease-out;
+}
+#srp-character-stage .scs-name.scs-in { opacity: 1; }
+#srp-character-stage .scs-name.scs-in.scs-name-hidden { opacity: 0; }
+#srp-character-stage .scs-name.scs-dragging { transition: opacity var(--scs-t-soft) ease-out; }
+#srp-character-stage .scs-plate {
+  padding: 0.75vh 2vh 0.85vh;
+  background: var(--color-cool-5-90);
+  border: 1px solid var(--color-light-5);
+  border-radius: 4px;
+  color: var(--color-light-3);
+  font-family: var(--font-sans);
+  font-size: 2.2vh;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Entrances: pixel effects at the feet, and the glitch-in. */
+#srp-character-stage .scs-pixels {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  image-rendering: pixelated;
+  mix-blend-mode: normal;
+}
+#srp-character-stage .scs-actor.scs-enter-fx:not(.scs-in) { transform: translateX(-50%) scale(0.98); }
+#srp-character-stage .scs-actor.scs-enter-glitch .scs-flip { animation: scs-glitch-in 0.8s steps(1) both; }
+@keyframes scs-glitch-in {
+  0% { clip-path: inset(0 0 72% 0); translate: -3vh 0; filter: saturate(4) hue-rotate(-60deg); }
+  12% { clip-path: inset(44% 0 30% 0); translate: 2.6vh 0; filter: saturate(4) hue-rotate(150deg); }
+  25% { clip-path: inset(0 0 40% 0); translate: -1.4vh 0; filter: none; }
+  38% { clip-path: inset(60% 0 0 0); translate: 1.8vh 0; filter: saturate(4) hue-rotate(-60deg); }
+  52% { clip-path: inset(10% 0 20% 0); translate: -0.8vh 0; filter: none; }
+  66% { clip-path: inset(0 0 8% 0); translate: 0.6vh 0; filter: saturate(3) hue-rotate(150deg); }
+  80%, 100% { clip-path: none; translate: none; filter: none; }
+}
+
+/* The stage painted on one canvas: the boxes only take the mouse, and the painter's own fade
+   (inline opacity and visibility) opens and closes the whole layer. */
+#srp-character-stage .scs-canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#srp-character-stage.scs-painted .scs-canvas { display: block; }
+#srp-character-stage.scs-painted { transition: background-color var(--scs-t-backdrop) ease-out; }
+#srp-character-stage.scs-painted:not(.scs-shown) { pointer-events: none; }
+#srp-character-stage.scs-painted .scs-actor.scs-on-canvas,
+#srp-character-stage.scs-painted .scs-actor.scs-in.scs-spot { transform: translateX(-50%); }
+/* Art in a box that the canvas can take over: it fades out over the canvas. */
+#srp-character-stage .scs-actor.scs-yielding .scs-motion { opacity: 0; transition: opacity var(--scs-t-art) ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #srp-character-stage.scs-painted,
+  #srp-character-stage .scs-backdrop-media,
+  #srp-character-stage .scs-actor.scs-yielding .scs-motion { transition: none; }
+}
+
+/* Basic quality: no canvas, and nothing that moves but short fades. */
+#srp-character-stage.scs-basic .scs-canvas { display: block; }
+#srp-character-stage.scs-basic .scs-glow { display: none; }
+#srp-character-stage.scs-basic .scs-actor,
+#srp-character-stage.scs-basic .scs-name { transition: opacity var(--scs-t-soft) ease-out; }
+#srp-character-stage.scs-basic .scs-actor,
+#srp-character-stage.scs-basic .scs-actor.scs-in.scs-spot { transform: translateX(-50%); }
+
+/* Right-click menu: Foundry's own context menu colours. */
+.scs-menu {
+  position: fixed;
+  z-index: calc(var(--z-index-tooltip, 10000) + 1);
+  min-width: 190px;
+  padding: 4px;
+  background: var(--color-cool-5-90, #0b0a13e6);
+  border: 1px solid var(--color-cool-3, #555);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  color: var(--color-light-2, #ddd);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-13, 13px);
+}
+.scs-menu .scs-menu-header {
+  margin: 2px 6px 4px;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--color-cool-3, #555);
+  color: var(--color-form-hint, #aaa);
+  font-size: var(--font-size-12, 12px);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scs-menu .scs-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  justify-content: flex-start;
+  text-align: left;
+}
+.scs-menu .scs-menu-item:hover,
+.scs-menu .scs-menu-item:focus-visible { background: var(--color-cool-4, #333); color: var(--color-light-1, #fff); }
+.scs-menu .scs-menu-more { margin-left: auto; font-size: 11px; opacity: 0.7; }
+.scs-menu .scs-menu-item.active { color: var(--color-warm-1, #f0a); }
+.scs-menu .scs-menu-divider { margin: 4px 2px; border: 0; border-top: 1px solid var(--color-cool-3, #555); }

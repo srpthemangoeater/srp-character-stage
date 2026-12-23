@@ -1,0 +1,240 @@
+/*
+ * The Effects and Presets tabs of the Director, and the ring on the stage. Colours: see director.css,
+ * whose rules come after these: what changes one of them here has a class more.
+ */
+.scs-director {
+  /* Tiles are small stages: dark with light labels in both themes (GROUND in tiles.mjs is the same). */
+  --scs-ground: #0b090a;
+  --scs-label: color-mix(in srgb, var(--scs-ground) 82%, transparent);
+  --scs-on-accent: #1b1012;
+}
+.scs-director :is(.scs-effects-tab, .scs-presets-tab) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* How many effects are on. */
+.scs-director .scs-count {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--scs-accent);
+  color: var(--scs-on-accent);
+  font-size: var(--font-size-13);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.scs-director .active > .scs-count { background: #fff; color: #8f2f1d; }
+
+/* The scene and the cast: two rows, then it scrolls. */
+.scs-director .scs-targets {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px 4px;
+  max-height: 162px;
+  overflow-y: auto;
+  padding: 10px 12px 8px;
+  scroll-padding: 10px;
+  border-bottom: 1px solid var(--scs-line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scs-edge) transparent;
+}
+.scs-director .window-content .scs-target {
+  position: relative;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 68px;
+  padding: 3px 1px 2px;
+  border-color: transparent;
+  color: var(--scs-muted);
+}
+.scs-director .window-content .scs-target:hover { color: var(--scs-text); }
+.scs-director .window-content .scs-target.active { border-color: var(--scs-accent); background: var(--scs-surface-open); color: var(--color-text-emphatic); }
+.scs-director .scs-target.fresh .scs-thumb { border: 2px dashed var(--scs-muted); }
+.scs-director .scs-thumb.scs-scene-thumb { display: grid; place-items: center; font-size: 18px; }
+.scs-director .scs-thumb.scs-scene-thumb img { object-position: 40% 50%; }
+.scs-director .scs-target-name { width: 100%; overflow: hidden; font-size: var(--font-size-13); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.scs-director .scs-target .scs-count {
+  position: absolute;
+  right: 1px;
+  top: -4px;
+  background: var(--scs-accent);
+  color: var(--scs-on-accent);
+  box-shadow: 0 0 0 2px light-dark(#efeadb, var(--scs-ground));
+}
+
+.scs-director .scs-phases { flex: none; padding: 10px 12px 0; }
+.scs-director .scs-phases .scs-seg button { gap: 5px; padding: 0 3px; }
+/* Five tabs leave no room beside their names. */
+.scs-director .scs-phases .scs-seg:has(:nth-child(5)) button { position: relative; }
+.scs-director .scs-phases .scs-seg:has(:nth-child(5)) .scs-count {
+  position: absolute;
+  z-index: 1;
+  right: 3px;
+  top: -9px;
+  box-shadow: 0 0 0 2px light-dark(#efeadb, var(--scs-ground));
+}
+
+/* Tiles. The panel below them keeps its height as long as one row of tiles is left. */
+.scs-director .scs-scroll.scs-tiles-scroll { position: relative; flex: 1 100 auto; min-height: 94px; padding: 10px 12px 12px; }
+.scs-director .scs-tiles { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.scs-director .scs-tiles:is(.scs-kinds, .scs-presets) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.scs-director .scs-backdrops { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--scs-line); }
+.scs-director .scs-tiles-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+.scs-director .window-content .scs-tile {
+  position: relative;
+  height: 72px;
+  min-height: 0;
+  padding: 0;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: transparent center 12% / cover no-repeat;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-light-1) 20%, transparent);
+  color: var(--color-light-2);
+}
+.scs-director .window-content .scs-kinds .scs-tile { height: 112px; }
+.scs-director .window-content .scs-presets .scs-tile { height: 104px; }
+.scs-director .window-content .scs-tile:is(.scs-still, .scs-plain, .scs-backdrops *) { background-color: var(--scs-ground); }
+.scs-director .scs-tile > span {
+  position: relative;
+  width: 100%;
+  padding: 2px 0 3px;
+  overflow: hidden;
+  background: var(--scs-label);
+  font-size: var(--font-size-14);
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scs-director .scs-tile img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.scs-director .scs-tile > i { position: absolute; inset: 0 0 24px; display: flex; align-items: center; justify-content: center; width: 100%; height: auto; margin: 0; font-size: 22px; color: var(--color-light-4); }
+.scs-director .scs-kinds .scs-tile > i { font-size: 34px; }
+.scs-director .window-content .scs-tile:hover { border-color: var(--color-light-5); box-shadow: none; }
+.scs-director .window-content .scs-tile.on { border-color: var(--scs-accent); }
+.scs-director .scs-tile.on > span { background: var(--scs-accent); color: var(--scs-on-accent); font-weight: 600; }
+.scs-director .window-content .scs-tile.current { box-shadow: 0 0 0 1px var(--scs-ground), 0 0 0 3px var(--scs-text); }
+.scs-director .window-content .scs-tile[aria-disabled="true"] { border-color: transparent; opacity: 0.45; cursor: default; }
+.scs-director .window-content .scs-tile:focus-visible { outline: 2px solid var(--scs-accent); outline-offset: 2px; }
+
+/* Pixel art, at the name of an effect: a label with stepped corners. In the menus too, which are always dark. */
+.scs-pixel {
+  flex: none;
+  padding: 0 6px;
+  background: var(--color-light-2);
+  color: #1b1012;
+  clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
+  font-size: var(--font-size-12);
+  font-weight: 700;
+  line-height: 16px;
+}
+.scs-menu .scs-pixel { margin-left: auto; }
+/* On a tile it stands on the name, which takes the whole width. */
+.scs-director .scs-tile > .scs-pixel { position: absolute; left: 4px; bottom: 26px; }
+/* In the low tiles it would stand on the face. */
+.scs-director .scs-tiles:not(.scs-kinds) .scs-tile > .scs-pixel { top: 3px; bottom: auto; left: 3px; font-size: 11px; line-height: 14px; }
+
+/* The settings of the chosen effect. */
+.scs-director .scs-panel {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 62px;
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--scs-line);
+  background: var(--scs-surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scs-edge) transparent;
+}
+.scs-director .scs-panel > * { flex: none; }
+.scs-director .scs-main-row { display: flex; align-items: flex-start; gap: 16px; }
+.scs-director .scs-main-row .scs-range { flex: 1; min-width: 0; }
+.scs-director .scs-range > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scs-director .scs-main-row .scs-range > :is(span, output) { line-height: 22px; }
+.scs-director .scs-panel-title { font-size: 17px; font-weight: 600; }
+.scs-director .window-content .scs-main-row .scs-icon { width: 32px; min-height: 32px; margin: -3px -6px 0 -8px; }
+.scs-director .scs-ranges { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 18px; }
+.scs-director .scs-line { display: flex; align-items: center; gap: 10px; min-height: 38px; }
+.scs-director .scs-line > span:first-child { flex: 0 0 52px; color: var(--scs-muted); }
+.scs-director .scs-line .scs-seg { flex: 1; min-width: 0; }
+.scs-director .scs-line select {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border: 1px solid var(--scs-line);
+  background-color: var(--scs-surface);
+  color: var(--scs-text);
+}
+.scs-director .scs-line select option { background: var(--color-cool-5); color: var(--color-light-1); }
+.scs-director .scs-check { display: flex; align-items: center; gap: 10px; min-height: 38px; cursor: pointer; }
+.scs-director .scs-check input { flex: none; margin: 0; border-radius: 3px; }
+.scs-director .scs-check input:not(:checked) { box-shadow: inset 0 0 0 1px var(--scs-edge); }
+.scs-director .scs-check:has(:disabled) { opacity: 0.45; cursor: default; }
+.scs-director .scs-check input:disabled { pointer-events: none; }
+.scs-director .scs-auto { display: flex; align-items: center; gap: 8px; }
+.scs-director .scs-auto .scs-check { flex: 1; }
+.scs-director .scs-strip { flex: none; width: 54px; height: 24px; border: 1px solid var(--scs-line); border-radius: 4px; }
+
+.scs-director .scs-swatches { display: flex; gap: 10px; padding: 4px 2px; }
+.scs-director .window-content .scs-swatch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--swatch) padding-box;
+}
+.scs-director .window-content .scs-swatch.active { box-shadow: 0 0 0 2px var(--scs-text); }
+.scs-director .window-content .scs-own { background: repeating-linear-gradient(135deg, #f7f3e8 0 5px, #8a746b 5px 10px) padding-box; }
+.scs-director .window-content .scs-any { background: conic-gradient(#ff6a5c, #f2b45c, #86f0c8, #7fb4ff, #c89bff, #ff6a5c) padding-box; cursor: pointer; }
+.scs-director .scs-any input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.scs-director .scs-any:focus-within { outline: 2px solid var(--scs-accent); outline-offset: 2px; }
+
+.scs-director .scs-save { display: flex; align-items: center; gap: 8px; }
+.scs-director .scs-save > :first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.scs-director .window-content .scs-wide { width: 100%; border-color: var(--scs-line); color: var(--scs-muted); }
+
+.scs-director .scs-foot.scs-tab-foot { gap: 6px; }
+.scs-director .window-content .scs-tab-foot button:not(.scs-go) { border-color: var(--scs-line); color: var(--scs-muted); }
+.scs-director .window-content .scs-tab-foot button { flex: none; }
+.scs-director .window-content .scs-tab-foot .scs-end { margin-left: auto; }
+
+/* Where an effect starts: a ring on the stage. */
+#srp-character-stage .scs-spot-ring {
+  position: absolute;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 2px solid var(--color-light-1);
+  border-radius: 50%;
+  background: rgba(11, 9, 10, 0.35);
+  cursor: move;
+  touch-action: none;
+  /* Foundry lets every change of a button take half a second: the ring would trail behind the pointer */
+  transition: none;
+}
+#srp-character-stage .scs-spot-ring::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-warm-1); }
+#srp-character-stage .scs-spot-ring:focus-visible { outline: 2px solid var(--color-warm-1); outline-offset: 2px; box-shadow: none; }
