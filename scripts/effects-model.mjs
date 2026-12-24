@@ -7,7 +7,7 @@ import {
   ACTOR_FX_GROUPS, TINTED, BACKDROP_FX, WEATHER, PARTICLES, AIR, LIGHTS, FINISH_TILES, COVERING, LEAK_COLOR, SETTINGS, STYLES, SOURCE, CENTERED, COLORED, AREAS, WINDY,
   DEFAULT_AT, SWATCHES, ARRIVE_KINDS, LEAVE_KINDS, DISSOLVES, STATUS_FX, ACTION_KINDS, STEAM, WET, isPixel, settingOf, pointOf, airColor, rgbToHex
 } from "./fx-catalog.mjs";
-import { ATS, RIM_SIDES, BRI_RANGE, SAT_RANGE, CON_RANGE } from "./state.mjs";
+import { ATS, RIM_SIDES, BACK_STYLES, BRI_RANGE, SAT_RANGE, CON_RANGE } from "./state.mjs";
 import { leftToRight } from "./director-model.mjs";
 import { SCENE_PRESETS, ACTOR_PRESETS, presetOn } from "./presets.mjs";
 import { rainReachesCast } from "./wet-cast.mjs";
@@ -139,6 +139,8 @@ function lightPanel(scene, name) {
   if (name === "rim") {
     panel.beside = [range("rimBlur", "Setting.blur", pct(scene.rimBlur))];
     panel.choice = choice("rimSide", "SideOf", RIM_SIDES.map((side) => [side, `Side.${side}`]), scene.rimSide);
+  } else {
+    panel.choice = choice("backStyle", "StyleOf", BACK_STYLES.map((style) => [style, `BackStyle.${style}`]), scene.backStyle);
   }
   const auto = scene[fields.auto];
   panel.auto = { control: fields.auto, on: auto, sides: auto ? lights.map(([, label, side]) => ({ side, label: key(label) })) : [] };

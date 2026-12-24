@@ -163,7 +163,7 @@ test("version is 2 and defaults carry the new scene fields", () => {
   const d = defaultStage();
   assert.equal(d.version, 2);
   assert.deepEqual(d.scene, {
-    grade: "match", gradeStrength: 0.5, backlight: false, backlightStrength: 0.5, rim: false, rimStrength: 0.7, rimSide: "right",
+    grade: "match", gradeStrength: 0.5, backlight: false, backlightStrength: 0.5, backStyle: "soft", rim: false, rimStrength: 0.7, rimSide: "right",
     rimBlur: 0.25, autoRim: true, autoBack: true, rimLeft: "#f2b45c", rimRight: "#7fb4ff", backColor: "#7fb4ff",
     fx: {}, colors: {}, at: {}, opt: {}, wind: 1, bri: 0.85, sat: 1.05, con: 1.05
   });
@@ -176,6 +176,7 @@ test("a 1.4.0 value loads with every old value kept and the new ones filled", ()
   assert.equal(s.version, 2);
   for (const k of Object.keys(old.scene)) assert.equal(s.scene[k], old.scene[k], k);
   assert.equal(s.scene.rimBlur, 0.25);
+  assert.equal(s.scene.backStyle, "soft");
   assert.equal(s.scene.wind, 1);
   assert.deepEqual(s.backdrop, old.backdrop);
   assert.deepEqual(s.sceneColor, old.sceneColor);
@@ -193,7 +194,7 @@ test("garbage in each new field is dropped without throwing", () => {
   const junk = [null, "5", "x", [], { a: 1 }, NaN];
   for (const j of junk) {
     const raw = v14();
-    Object.assign(raw.scene, { rimBlur: j, autoRim: j, autoBack: j, rimLeft: j, rimRight: j, backColor: j, fx: j, colors: j, at: j, opt: j, wind: j, bri: j, sat: j, con: j });
+    Object.assign(raw.scene, { backStyle: j, rimBlur: j, autoRim: j, autoBack: j, rimLeft: j, rimRight: j, backColor: j, fx: j, colors: j, at: j, opt: j, wind: j, bri: j, sat: j, con: j });
     Object.assign(raw.cast[0], { color: j, arrive: j, leave: j });
     const s = normalize(raw);
     assert.deepEqual(s.scene, { ...normalize(v14()).scene }, String(j));

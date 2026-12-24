@@ -9,6 +9,8 @@ import { SECONDS } from "./tempo.mjs";
 export const EFFECTS = ACTOR_FX;
 export const GRADES = ["off", "match", "warm", "cold"];
 export const RIM_SIDES = ["left", "both", "right"];
+/** The glow behind the characters: an even haze, or beams that fan out from them. */
+export const BACK_STYLES = ["soft", "rays"];
 export const CENSORS = ["off", "question", "blocks", "initial"];
 
 import { placeOf } from "./layout.mjs";
@@ -53,7 +55,7 @@ export function defaultStage() {
     sceneColor: { src: null, color: null },
     scene: {
       grade: "match", gradeStrength: 0.5,
-      backlight: false, backlightStrength: 0.5,
+      backlight: false, backlightStrength: 0.5, backStyle: "soft",
       rim: false, rimStrength: 0.7, rimSide: "right",
       rimBlur: 0.25, autoRim: true, autoBack: true,
       rimLeft: "#f2b45c", rimRight: "#7fb4ff", backColor: "#7fb4ff",
@@ -152,6 +154,7 @@ export function normalize(raw) {
   const rs = raw.scene && typeof raw.scene === "object" ? raw.scene : {};
   if (GRADES.includes(rs.grade)) scene.grade = rs.grade;
   if (RIM_SIDES.includes(rs.rimSide)) scene.rimSide = rs.rimSide;
+  if (BACK_STYLES.includes(rs.backStyle)) scene.backStyle = rs.backStyle;
   for (const k of ["backlight", "rim", "autoRim", "autoBack"]) if (typeof rs[k] === "boolean") scene[k] = rs[k];
   for (const k of ["gradeStrength", "backlightStrength", "rimStrength", "rimBlur"]) if (num(rs[k]) !== null) scene[k] = clamp01(rs[k]);
   for (const k of ["rimLeft", "rimRight", "backColor"]) scene[k] = hex(rs[k]) ?? scene[k];

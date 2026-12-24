@@ -30,8 +30,9 @@ const PLACED = [
 /** Light from above: it goes on to the top of the stage. */
 const FROM_ABOVE = [["pillar", "holo"], ["pillar"]];
 /** The glow of the backlight, and of a blurred rim light, which only bleeds past the outline above this blur. */
-const BACKLIGHT = around(0.6);
-const RIM_BLEED = around(0.25);
+const BACKLIGHT = around(0.42, 0.3, 0.04);
+const BACKLIGHT_RAYS = around(0.6);
+const RIM_BLEED = around(0.25, 0.25, 0.04);
 const BLEED = 0.25;
 
 /** How far a dissolve carries the drawing; `dir` is where the wind blows: -1 left, 0 up, 1 right. */
@@ -57,7 +58,7 @@ export function roomFor(item, fx, pass, aspect, above) {
   let reach = pass ? NONE : null;
   const add = (room) => { reach = most(reach ?? NONE, room); };
   for (const [key, room] of Object.entries(FOLLOWS[pass])) if (on(key)) add(room);
-  if (!pass && item.bk > 0) add(BACKLIGHT);
+  if (!pass && item.bk > 0) add(item.rays > 0 ? BACKLIGHT_RAYS : BACKLIGHT);
   if (!pass && item.rb > BLEED && (item.rimL || item.rimR)) add(RIM_BLEED);
 
   let shift = item.prog > 0 ? carried(item.exit, (item.dir ?? 1) * (item.mirror ? -1 : 1)) : NONE;

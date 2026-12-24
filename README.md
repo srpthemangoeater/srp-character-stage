@@ -48,7 +48,7 @@ Choose the scene or a character at the top. Every tile shows what the effect loo
 - **Scene, Backdrop:** the backdrop (a file, or the image of the scene you are on) and 11 effects on it, such as Color, Blur, Water, Ripple, Ribbed glass or Newsprint.
 - **Scene, Weather:** Rain, Snow, Fog and Sunrays. Rain can run down a **wet glass**, behind or in front of the characters.
 - **Scene, Particles:** nine kinds, such as Motes, Embers, Petals, Galaxy and Shards. Each is drawn behind the characters, in front of them, or both.
-- **Scene, Light:** grading, rim light and backlight on everyone. Their colors come from the backdrop, or you pick them.
+- **Scene, Light:** grading, rim light and backlight on everyone. Their colors come from the backdrop, or you pick them. The backlight is **Soft**, an even haze, or **Rays**, beams that fan out behind each character.
 - **Scene, Finish:** laid over everything on the stage, like the last step of a film: Bloom, Vignette, Film grain, Color fringe, Soft focus, Light leak, Letterbox, Old film, Old screen and Glitch. Vignette, Old film, Old screen and Glitch can also cover the backdrop alone (**On**). Name plates move above the letterbox.
 - **Character, Look:** 17 effects, such as Electric, Metal, Hologram, Echo, Circle, Glitch, Silhouette and Breathe.
 - **Character, Status:** Burning, Frozen, Poisoned and nine more, in pixel art that follows the character. Each has a strength; the three strongest are shown.

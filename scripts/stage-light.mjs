@@ -50,9 +50,10 @@ export class StageLight {
   #rim = 0;
   #readings = new Map();
 
-  /** The same for every character: grading, the strength of the backlight, and the blur of the rim light. */
+  /** The same for every character: grading, the strength of the backlight, how much of it is rays, and the blur of the rim light. */
   grade = [1, 1, 1, 0];
   backlight = 0;
+  rays = 0;
   blur = 0.25;
 
   /** @param {import("./easing.mjs").Easing} easing  the painter's; keys starting with "light:" are used */
@@ -85,6 +86,7 @@ export class StageLight {
 
     this.#rim = ease.glide("light:rimStrength", scene.rimStrength, dt, rate("light:rim", RATE.light)) * 1.25 * share("light:rim", scene.rim);
     this.backlight = ease.glide("light:backStrength", scene.backlightStrength, dt, rate("light:back", RATE.light)) * share("light:back", scene.backlight);
+    this.rays = share("light:rays", scene.backStyle === "rays");
     this.blur = ease.glide("light:blur", scene.rimBlur, dt, RATE.light);
   }
 

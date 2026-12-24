@@ -2,7 +2,7 @@
  * Pictures and videos for the stage canvas: loading them, finding the outline of their drawing, and
  * keeping them as textures. Works without a texture too, so a lost WebGL context loses nothing.
  */
-import { MARGIN } from "./figure-shader.mjs";
+import { MARGIN, SOFTNESS } from "./figure-shader.mjs";
 
 export const VIDEO = /\.(webm|mp4|m4v|ogv)(\?|$)/i;
 
@@ -123,6 +123,40 @@ function squaredDistances(rgba, w, h, inside) {
   return grid;
 }
 
+/** Blur a grid in place, by a Gaussian of this many pixels, along both directions. Around it there is nothing. */
+function gaussian(grid, w, h, sigma) {
+  const reach = Math.ceil(sigma * 3);
+  const weights = Array.from({ length: reach + 1 }, (_, i) => Math.exp(-(i * i) / (2 * sigma * sigma)));
+  const sum = weights.reduce((a, b) => a + 2 * b, -weights[0]);
+  const line = new Float32Array(Math.max(w, h) + 2 * reach);
+  const along = (offset, step, count) => {
+    for (let i = 0; i < count; i++) line[reach + i] = grid[offset + i * step];
+    line.fill(0, reach + count);
+    for (let i = 0; i < count; i++) {
+      let v = line[reach + i] * weights[0];
+      for (let k = 1; k <= reach; k++) v += (line[reach + i - k] + line[reach + i + k]) * weights[k];
+      grid[offset + i * step] = v / sum;
+    }
+  };
+  for (let y = 0; y < h; y++) along(y * w, 1, w);
+  for (let x = 0; x < w; x++) along(x, w, h);
+}
+
+/** The figure's shape, blurred by each SOFTNESS: four values for every pixel of the outline. */
+export function softShapes(rgba, w, h, unit) {
+  const grid = new Float32Array(w * h);
+  for (let i = 0; i < grid.length; i++) grid[i] = rgba[i * 4 + 3] / 255;
+  const soft = new Float32Array(w * h * 4);
+  let done = 0;
+  SOFTNESS.forEach((sigma, level) => {
+    // a blur on top of a blur: their squares add up
+    gaussian(grid, w, h, Math.sqrt(sigma * sigma - done * done) * unit);
+    done = sigma;
+    for (let i = 0; i < grid.length; i++) soft[i * 4 + level] = grid[i];
+  });
+  return soft;
+}
+
 /**
  * Distance to the outline in figure heights (negative inside), over the whole quad a figure is drawn
  * on, so bolts and edges can follow any transparent picture.
@@ -144,7 +178,7 @@ export function outlineOf(element, aspect) {
     const d = (Math.sqrt(outside[i]) - Math.sqrt(inside[i])) / unit;
     distance[i] = Math.max(-1, Math.min(1, d));
   }
-  return { w, h, distance };
+  return { w, h, distance, soft: softShapes(rgba, w, h, unit) };
 }
 
 /**
@@ -180,7 +214,7 @@ export function makeTexture(gl, minFilter) {
   return texture;
 }
 
-/** One loaded file and its two textures: the art, and the distance to its outline. */
+/** One loaded file and its textures: the art, the distance to its outline, and its shape blurred. */
 export class StageMedia {
   #element;
   #outline;
@@ -201,6 +235,7 @@ export class StageMedia {
     this.#outline = outlineOf(element, this.aspect);
     this.art = null;
     this.sdf = null;
+    this.soft = null;
     if (!this.isVideo) return;
     this.#play();
     if (element.requestVideoFrameCallback) this.#watchFrames();
@@ -236,15 +271,17 @@ export class StageMedia {
     return { rgba: shrunk(this.#element, width, height, rows, mirror), width, height: rows };
   }
 
-  /** Make both textures, unless they are there. */
+  /** Make the textures, unless they are there. */
   upload(gl) {
     if (this.art) return;
     this.art = makeTexture(gl, gl.LINEAR_MIPMAP_LINEAR);
     this.#uploadArt(gl);
     this.sdf = makeTexture(gl, gl.LINEAR);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    const { w, h, distance } = this.#outline;
+    const { w, h, distance, soft } = this.#outline;
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, distance);
+    this.soft = makeTexture(gl, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, soft);
   }
 
   #uploadArt(gl) {
@@ -270,21 +307,25 @@ export class StageMedia {
     else this.#uploadArt(gl);
   }
 
-  /** Put the outline on texture unit 1. */
+  /** Put the outline on texture unit 1, and the blurred shape on unit 2. */
   bindOutline(gl) {
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.sdf);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.soft);
   }
 
   /** The textures went with the context; upload() makes new ones. */
   forgetTextures() {
     this.art = null;
     this.sdf = null;
+    this.soft = null;
   }
 
   release(gl) {
     gl?.deleteTexture(this.art);
     gl?.deleteTexture(this.sdf);
+    gl?.deleteTexture(this.soft);
     this.forgetTextures();
     if (this.#frameWatch !== null) this.#element.cancelVideoFrameCallback(this.#frameWatch);
     this.#frameWatch = null;

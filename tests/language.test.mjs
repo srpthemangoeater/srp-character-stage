@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { ACTOR_FX, SCENE_FX, AIR, PICTURE, LIGHTS, COLORED, SETTINGS, STYLES, SWATCHES, ARRIVE_KINDS, LEAVE_KINDS, STATUS_FX, ACTION_KINDS, AREAS } from "../scripts/fx-catalog.mjs";
-import { ATS, RIM_SIDES } from "../scripts/state.mjs";
+import { ATS, RIM_SIDES, BACK_STYLES } from "../scripts/state.mjs";
 import * as presets from "../scripts/presets.mjs";
 
 const read = (dir, ending) => fs.readdirSync(new URL(`../${dir}/`, import.meta.url))
@@ -26,6 +26,7 @@ const DYNAMIC = {
   Source: Object.keys(AREAS),
   At: ATS,
   Side: RIM_SIDES,
+  BackStyle: BACK_STYLES,
   Kind: [...new Set([...ARRIVE_KINDS, ...LEAVE_KINDS])],
   Status: STATUS_FX,
   Action: ACTION_KINDS,

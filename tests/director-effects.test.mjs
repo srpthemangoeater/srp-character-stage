@@ -147,7 +147,8 @@ test("light: rim with the scene's colour or its own per side, grading, backlight
   assert.deepEqual(own({}), ["rimLeft", "rimRight"]);
   assert.deepEqual(own({ rimSide: "left" }), ["rimLeft"]);
   assert.deepEqual(controls(scene(s, "light", "grade").panel), ["grade", "strength"]);
-  assert.deepEqual(controls(scene(s, "light", "backlight").panel), ["autoBack", "strength"]);
+  assert.deepEqual(controls(scene(s, "light", "backlight").panel), ["autoBack", "backStyle", "strength"]);
+  assert.equal(applyControl(s, { target: "scene", key: "backlight" }, "backStyle", "rays").scene.backStyle, "rays");
   assert.equal(scene(patchScene(s, { grade: "off" }), "light", "grade").panel, null);
 });
 

@@ -37,7 +37,7 @@ const OPTIONS = {
 /** Fields of the scene, by how their value is read. */
 const PERCENT = new Set(["bri", "sat", "con", "rimBlur"]);
 const NUMBER = new Set(["wind"]);
-const AS_IS = new Set(["grade", "rimSide", "autoRim", "autoBack", "rimLeft", "rimRight", "backColor"]);
+const AS_IS = new Set(["grade", "rimSide", "backStyle", "autoRim", "autoBack", "rimLeft", "rimRight", "backColor"]);
 
 function setSetting(s, name, index, value) {
   const p = SETTINGS[name].map((_, i) => (i === index ? value / 100 : settingOf(name, i, s.scene.opt)));

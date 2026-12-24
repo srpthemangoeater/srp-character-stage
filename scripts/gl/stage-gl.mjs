@@ -46,6 +46,7 @@ import { PIXEL_VERTEX, PIXEL_FRAGMENT, PixelLayers } from "./pixel-layers.mjs";
  * @property {RGB} [rimR]       the same from the right
  * @property {number} [rb]      blur of that light, 0-1 (0.25)
  * @property {RGB} [backCol]    colour of the backlight
+ * @property {number} [rays]    how much of its glow is beams instead of an even haze, 0-1 (0)
  * @property {number} [bk]      its strength, 0-1 (0)
  * @property {[number, number, number, number]} [grade]  grading colour and strength 0-1
  * @property {import("./figure-rain.mjs").Wetness|null} [wet]  the rain that falls on them (none)
@@ -342,6 +343,7 @@ export class StageGL {
     gl.uniform2f(at.uView, view[0], view[1]);
     gl.uniform1i(at.uArt, 0);
     gl.uniform1i(at.uSdf, 1);
+    gl.uniform1i(at.uSoft, 2);
     gl.uniform1f(at.uT, time);
     gl.uniform1i(at.uPass, pass);
     if (wet) setWetness(gl, at, item);
@@ -423,6 +425,7 @@ export class StageGL {
     gl.uniform1f(at.uRB, item.rb ?? 0.25);
     gl.uniform3fv(at.uBC, item.backCol ?? PALE_GREEN);
     gl.uniform1f(at.uBk, item.bk || 0);
+    gl.uniform1f(at.uRays, item.rays || 0);
   }
 
   /**

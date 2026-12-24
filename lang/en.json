@@ -298,6 +298,10 @@
       "warm": "Warm",
       "cold": "Cold"
     },
+    "BackStyle": {
+      "soft": "Soft",
+      "rays": "Rays"
+    },
     "SideOf": "Side",
     "Side": {
       "left": "Left",

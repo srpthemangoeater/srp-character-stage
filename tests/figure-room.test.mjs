@@ -18,6 +18,11 @@ test("only what is switched on takes room, where it needs it", () => {
   assert.deepEqual(room({ echo: 0 , electric: 1 }, 1), room({ electric: 1 }, 1));
 });
 
+test("the beams of the backlight reach further than its haze", () => {
+  const [soft, rays] = [0, 0.01].map((share) => room({}, 0, { bk: 1, rays: share }));
+  assert.ok(rays.every((v, i) => v > soft[i]));
+});
+
 test("light from above goes on to the top of the stage", () => {
   assert.equal(room({ pillar: 1 }, 0, {}, 2.5)[1], 2.5);
   assert.equal(room({ pillar: 1 }, 0, {}, -0.3)[1], 0);

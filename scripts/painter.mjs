@@ -375,6 +375,7 @@ export class StagePainter {
       ...this.#light.on(`figure:${id}:`, across, dt),
       grade: this.#light.grade,
       bk: this.#light.backlight,
+      rays: this.#light.rays,
       rb: this.#light.blur,
       wet: this.#wet,
       pixels
