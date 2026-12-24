@@ -20,6 +20,15 @@ In Foundry's **Add-on Modules** tab press **Install Module** and paste this into
 https://github.com/srpthemangoeater/srp-character-stage/releases/latest/download/module.json
 ```
 
+## Compatibility
+
+| | Supported | Tested on |
+| --- | --- | --- |
+| **Foundry VTT** | 14 | 14.368, 14.369 |
+| **Game system** | Any | Fabula Ultima (`projectfu`) 5.0.0-rc.2, D&D 5e (`dnd5e`) 6.0.5, Pathfinder 2e (`pf2e`) 8.5.1 |
+
+The stage only uses the name and picture of an actor, so it does not depend on a system. Foundry 13 and older are not supported. Foundry 15 has not been tried.
+
 ## Bringing actors on stage (GM)
 
 - **Actors tab:** right-click an actor and choose **Bring on stage** or **Take off stage**.
