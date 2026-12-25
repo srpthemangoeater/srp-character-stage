@@ -7,7 +7,7 @@ const store = (saved, extra = {}) =>
   new StageStore({ read: defaultStage, write: async (v) => saved.push(v), userId: "gm", ...extra });
 
 test("a stale echo of my own save is ignored", () => {
-  assert.equal(shouldApply({ rev: 3, by: "gm" }, { rev: 5 }, "gm"), false);
+  assert.equal(shouldApply({ rev: 3, by: "gm" }, { rev: 5, by: "gm" }, "gm"), false);
 });
 
 test("another GM's write is applied", () => {
@@ -115,4 +115,30 @@ test("a listener that throws stops neither the save nor the other listeners", (t
   assert.deepEqual(heard, ["a", null]);
   assert.equal(logged.mock.callCount(), 2);
   assert.match(logged.mock.calls[0].arguments[0], /srp-character-stage/);
+});
+
+test("my own older save still counts when another GM's stage is what I show", () => {
+  assert.equal(shouldApply({ rev: 10, by: "gmA" }, { rev: 40, by: "gmB" }, "gmA"), true);
+});
+
+test("two GMs on very different revs end up with what the server kept", () => {
+  const saved = [];
+  const a = store(saved, { userId: "gmA" });
+  a.update((st) => ({ ...st, backdrop: { src: "fromA", color: null } }));
+  a.receive({ ...defaultStage(), rev: 40, by: "gmB", backdrop: { src: "fromB", color: null } });
+  assert.equal(a.state.backdrop.src, "fromB");
+  a.receive({ ...saved[0] });
+  assert.equal(a.state.backdrop.src, "fromA");
+});
+
+test("an edit on top of another GM's lower rev is not undone by my older echo", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const saved = [];
+  const a = store(saved, { userId: "gmA" });
+  for (let i = 0; i < 10; i++) a.update((st) => ({ ...st, focus: `old${i}` }));
+  t.mock.timers.tick(150);
+  a.receive({ ...defaultStage(), rev: 2, by: "gmB", focus: "fromB" });
+  a.update((st) => ({ ...st, focus: "newest" }));
+  a.receive({ ...saved[1] });
+  assert.equal(a.state.focus, "newest");
 });

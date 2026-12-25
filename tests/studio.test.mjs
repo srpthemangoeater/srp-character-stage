@@ -679,3 +679,15 @@ test("a restored draft takes the names as they are now", () => {
   const { studio } = setup({ saved: { on: true, draft }, identityOf: people({ a: { name: "???", censor: "question" } }) });
   assert.deepEqual([studio.state.cast[0].name, studio.state.cast[0].censor], ["???", "question"]);
 });
+
+test("syncDraft changes the draft only, and does nothing with Studio off", () => {
+  const { live, studio } = setup();
+  const rename = (s) => ({ ...s, cast: s.cast.map((c) => ({ ...c, img: "new.webp" })) });
+  studio.update((s) => bringOn(s, who("a")));
+  studio.syncDraft("a", rename);
+  assert.equal(studio.state.cast[0].img, null);
+  studio.turnOn();
+  studio.syncDraft("a", rename);
+  assert.equal(studio.state.cast[0].img, "new.webp");
+  assert.equal(live.state.cast[0].img, null);
+});

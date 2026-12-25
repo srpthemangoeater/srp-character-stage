@@ -90,3 +90,22 @@ test("a changed colour or transition is saved", (t) => {
   assert.equal(writes[0][1].color, "#ff0000");
   assert.equal(writes[0][1].arrive.kind, "dust");
 });
+
+test("an actor taken off before things settle keeps its last look", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { m, writes } = memory();
+  m.observe(stage([{ actorId: "a", size: 1.5 }, { actorId: "b" }]));
+  m.observe(stage([{ actorId: "b" }]));
+  assert.deepEqual(writes.map(([id, look]) => [id, look.size]), [["a", 1.5]]);
+  t.mock.timers.tick(800);
+  assert.equal(writes.length, 1);
+});
+
+test("an actor taken off with nothing changed writes nothing", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { m, writes } = memory();
+  m.observe(stage([{ actorId: "a" }]));
+  m.observe(stage([]));
+  t.mock.timers.tick(800);
+  assert.equal(writes.length, 0);
+});

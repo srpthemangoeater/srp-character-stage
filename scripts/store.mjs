@@ -5,9 +5,12 @@
  */
 import { normalize } from "./state.mjs";
 
-/** Should a received value replace the local one? Only our own older saves are dropped. */
+/**
+ * Should a received value replace the local one? Only our own older saves are dropped, and only while we show
+ * our own edits: each GM counts their own revs, so they say nothing about another GM's stage.
+ */
 export function shouldApply(incoming, local, userId) {
-  return !(incoming.by === userId && incoming.rev < local.rev);
+  return !(incoming.by === userId && local.by === userId && incoming.rev < local.rev);
 }
 
 /** Players only see the stage while a GM is connected, so they are never stuck behind it. */
@@ -17,6 +20,8 @@ export function shouldShow(stage, { isGM, hasActiveGM }) {
 
 export class StageStore {
   #state;
+  /** The highest rev we gave or saw, so our own always go up. */
+  #rev;
   #write;
   #userId;
   #throttleMs;
@@ -28,6 +33,7 @@ export class StageStore {
 
   constructor({ read, write, userId, throttleMs = 150, onError = (e) => console.error("srp-character-stage |", e) }) {
     this.#state = normalize(read());
+    this.#rev = this.#state.rev;
     this.#write = write;
     this.#userId = userId;
     this.#throttleMs = throttleMs;
@@ -41,7 +47,8 @@ export class StageStore {
   /** Apply a change locally now and schedule a save. `fn` gets the state and returns the next one. */
   update(fn) {
     const next = fn(this.#state);
-    this.#state = { ...next, rev: this.#state.rev + 1, by: this.#userId };
+    this.#rev = Math.max(this.#rev, this.#state.rev) + 1;
+    this.#state = { ...next, rev: this.#rev, by: this.#userId };
     this.#notify();
     if (this.#timer) {
       this.#dirty = true;

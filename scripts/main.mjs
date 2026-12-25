@@ -2,13 +2,13 @@ import { defaultStage, bringOn, takeOff, setSceneColor } from "./state.mjs";
 import { StageStore } from "./store.mjs";
 import { Studio } from "./studio.mjs";
 import { StageView } from "./stage-view.mjs";
-import { actorMenuEntries, addHudButton, addSceneControl, draftEntryFor, savedChangesOf, saveAll, identityOf, LOOK_FLAG, MODULE_ID } from "./entry-points.mjs";
+import { actorMenuEntries, addHudButton, addSceneControl, draftEntryFor, savedChangesOf, saveAll, identityOf, syncEntry, LOOK_FLAG, MODULE_ID } from "./entry-points.mjs";
 import { LookMemory } from "./look-memory.mjs";
 import { StageDirector } from "./director.mjs";
 import { attachDrag } from "./drag.mjs";
 import { attachStageMenu } from "./actor-menu.mjs";
 import { doAction } from "./director-effects.mjs";
-import { sceneColorPlan } from "./director-model.mjs";
+import { SceneColorSync } from "./scene-color.mjs";
 import { sampleColor } from "./color.mjs";
 
 const SETTING = "stage";
@@ -147,23 +147,23 @@ Hooks.on("userConnected", () => {
  * Without a backdrop the Scene grade uses the viewed scene's image; the active GM samples it once per
  * image. It belongs to the scene, not to a draft, so it always goes to the live stage.
  */
-let sampling = null;
-async function syncSceneColor() {
-  if (!live || !game.users.activeGM?.isSelf || sampling) return;
-  const src = canvas.level?.background?.src || null;
-  const plan = sceneColorPlan(live.state, src);
-  if (plan === "keep") return;
-  if (plan === "clear") return live.update((s) => setSceneColor(s, null, null));
-  sampling = src;
-  try {
-    const color = await sampleColor(src);
-    if ((canvas.level?.background?.src || null) === src) live.update((s) => setSceneColor(s, src, color));
-  } finally {
-    sampling = null;
-  }
-}
+const sceneColor = new SceneColorSync({
+  source: () => canvas.level?.background?.src || null,
+  stage: () => live.state,
+  mayRun: () => !!live && !!game.users.activeGM?.isSelf,
+  sample: sampleColor,
+  save: (src, color) => live.update((s) => setSceneColor(s, src, color))
+});
+const syncSceneColor = () => sceneColor.run();
 
 Hooks.on("canvasReady", () => syncSceneColor());
+
+// A new name or picture on the sheet reaches the stage: one GM changes what players see, each GM their own draft.
+Hooks.on("updateActor", (actor, changed) => {
+  if (!live || !game.user.isGM || !("name" in changed || "img" in changed)) return;
+  if (game.users.activeGM?.isSelf && syncEntry(live.state, actor) !== live.state) live.update((s) => syncEntry(s, actor));
+  store.syncDraft(actor.id, (s, pending) => syncEntry(s, actor, pending));
+});
 
 // The Actors directory builds its menu before "ready", so the entries reach the store lazily.
 const lazyStore = {

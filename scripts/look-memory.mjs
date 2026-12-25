@@ -38,18 +38,28 @@ export class LookMemory {
   /** Called with every stage state; saves this user's own edits once they settle. */
   observe(stage) {
     if (stage.by !== this.#userId) return;
+    if (this.#timer) {
+      clearTimeout(this.#timer);
+      // Someone who just left the stage won't be in the next save: keep their last look now.
+      const here = new Set(stage.cast.map((e) => e.actorId));
+      this.#keep(this.#latest.cast.filter((e) => !here.has(e.actorId)));
+    }
     this.#latest = stage;
-    if (this.#timer) clearTimeout(this.#timer);
     this.#timer = setTimeout(() => this.#save(), this.#delay);
   }
 
   #save() {
     this.#timer = null;
-    const saved = new Map(this.#latest.cast.map((e) => {
+    this.#keep(this.#latest.cast);
+  }
+
+  /** Save the looks in this cast that differ from the saved ones. */
+  #keep(cast) {
+    const saved = new Map(cast.map((e) => {
       const flag = this.#read(e.actorId);
       return [e.actorId, flag === undefined ? DEFAULT_LOOK : JSON.stringify(canonicalLook(parseLook(flag)))];
     }));
-    for (const [id, look] of changedLooks(this.#latest.cast, saved)) {
+    for (const [id, look] of changedLooks(cast, saved)) {
       Promise.resolve(this.#write(id, JSON.stringify(look))).catch((e) => console.error("srp-character-stage |", e));
     }
   }

@@ -2,7 +2,7 @@
  * Ways into the stage: the Actors directory's right-click menu, a Token HUD button and a Stage tool
  * in the token scene controls. Clicking an actor still opens its sheet as usual.
  */
-import { bringOn, takeOff, censorName } from "./state.mjs";
+import { bringOn, takeOff, patchEntry, censorName } from "./state.mjs";
 import { parseLook } from "./look-memory.mjs";
 
 export const MODULE_ID = "srp-character-stage";
@@ -78,6 +78,15 @@ export function identityOf(actor, pending = {}) {
 export function castEntryFor(actor, pending = {}) {
   const look = parseLook(actor.getFlag(MODULE_ID, LOOK_FLAG));
   return { actorId: actor.id, img: artOf(actor, pending), ...identityOf(actor, pending), ...look };
+}
+
+/** The stage with this actor's name and picture as they are now; the same object when nothing differs. */
+export function syncEntry(s, actor, pending = {}) {
+  const entry = s.cast.find((c) => c.actorId === actor.id);
+  if (!entry) return s;
+  const next = patchEntry(s, actor.id, { img: artOf(actor, pending), ...identityOf(actor, pending) });
+  const now = next.cast.find((c) => c.actorId === actor.id);
+  return ["img", "name", "censor"].every((key) => now[key] === entry[key]) ? s : next;
 }
 
 /** The stage entry for an actor with what a Studio draft holds for it. */

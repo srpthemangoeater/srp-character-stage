@@ -2,7 +2,7 @@
   "id": "srp-character-stage",
   "title": "SRP Character Stage",
   "description": "Gives your theater of the mind scenes faces, weather and light. A stage with no map and no dialogue box: the GM brings actors on, frames them, sets a backdrop, and adds weather, light and effects to the scene and to each character. Studio mode prepares a scene before players see it. Every player sees the same stage.",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "authors": [
     {
       "name": "srp.mango",
@@ -31,5 +31,5 @@
   "license": "LICENSE",
   "readme": "https://github.com/srpthemangoeater/srp-character-stage#readme",
   "manifest": "https://github.com/srpthemangoeater/srp-character-stage/releases/latest/download/module.json",
-  "download": "https://github.com/srpthemangoeater/srp-character-stage/releases/download/v1.7.0/srp-character-stage.zip"
+  "download": "https://github.com/srpthemangoeater/srp-character-stage/releases/download/v1.7.1/srp-character-stage.zip"
 }

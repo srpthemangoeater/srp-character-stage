@@ -185,6 +185,16 @@ export class Studio {
     return true;
   }
 
+  /** An actor changed on its sheet: bring the draft up to date. Live is not touched, and nothing is saved on the actor. */
+  syncDraft(actorId, edit) {
+    if (!this.#on) return;
+    const next = edit(this.state, this.pendingFor(actorId));
+    if (next === this.state) return;
+    this.#draft = pick(next);
+    this.#later();
+    this.#notify();
+  }
+
   /** @returns {Promise<string[]>} the ids of the actors that could not be saved */
   #commitNow(changes) {
     const job = { changes };

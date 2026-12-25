@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { defaultStage, bringOn } from "../scripts/state.mjs";
-import { artOf, castEntryFor, displayNameOf, draftEntryFor, savedChangesOf, saveChanges, saveAll, identityOf, actorMenuEntries, addSceneControl, ART_FLAG } from "../scripts/entry-points.mjs";
+import { artOf, castEntryFor, syncEntry, displayNameOf, draftEntryFor, savedChangesOf, saveChanges, saveAll, identityOf, actorMenuEntries, addSceneControl, ART_FLAG } from "../scripts/entry-points.mjs";
 
 const actor = (over = {}) => ({ id: "a1", name: "Charlotte", img: "p.webp", getFlag: () => undefined, ...over });
 const fakeStore = (state = defaultStage()) => ({ state, update(fn) { this.state = fn(this.state); } });
@@ -126,4 +126,15 @@ test("name and censoring as the stage gets them, with what waits", () => {
   const a = flagged({ displayName: "Old", censor: "blocks" });
   assert.deepEqual(identityOf(a), { name: "■■■", censor: "blocks" });
   assert.deepEqual(identityOf(a, { displayName: "New", censor: "off" }), { name: "New", censor: "off" });
+});
+
+test("a new name or picture on the sheet reaches the entry; a hidden name stays hidden", () => {
+  const on = (a) => bringOn(defaultStage(), castEntryFor(a));
+  const s = on(actor());
+  assert.equal(syncEntry(s, actor()), s);
+  const next = syncEntry(s, actor({ name: "Lord Varn", img: "v.webp" }));
+  assert.deepEqual([next.cast[0].name, next.cast[0].img], ["Lord Varn", "v.webp"]);
+  const hidden = on(flagged({ censor: "question" }));
+  assert.equal(syncEntry(hidden, actor({ name: "Lord Varn", getFlag: (_s, k) => ({ censor: "question" })[k] })), hidden);
+  assert.equal(syncEntry(defaultStage(), actor()).cast.length, 0);
 });
