@@ -5,6 +5,7 @@
  * A tile says what it shows with data-tile: "fx:", "status:", "action:", "light:", "finish:", "kind:", "scene:" or "preset:" and the
  * name of it. Where that can't be drawn the tile gets the class "scs-plain" and the plain picture.
  */
+import { motion } from "./motion.mjs";
 import { StageGL } from "./gl/stage-gl.mjs";
 import { StageFiles } from "./stage-files.mjs";
 import { StageLight } from "./stage-light.mjs";
@@ -48,7 +49,7 @@ export class Tiles {
   #frame = 0;
   #dirty = false;
   #now = 0;
-  #stillness = matchMedia("(prefers-reduced-motion: reduce)");
+  #stillness = motion;
 
   /**
    * @param {object} options

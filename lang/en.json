@@ -86,6 +86,42 @@
       "Basic": "Performance: characters only",
       "SteppedDown": "The stage now shows less, because this computer couldn't keep up. You can change that in the settings of Character Stage, under Stage quality."
     },
+    "Motion": {
+      "Name": "Motion",
+      "Hint": "Whether the stage moves in this browser: weather, effects and actions. Follow this computer shows still pictures when animations are switched off in the system (Windows: Animation effects).",
+      "auto": "Follow this computer",
+      "always": "Always move",
+      "still": "Still pictures",
+      "StillHere": "The stage shows still pictures in this browser, so actions aren't played here. You can change that in the settings of Character Stage, under Motion."
+    },
+    "Setup": {
+      "Title": "Character Stage: set up this computer",
+      "Open": "Open the setup",
+      "Hint": "Choose how much the stage shows and whether it moves, with a small example of each. Only this browser changes.",
+      "QualityHead": "How much should the stage show?",
+      "MotionHead": "Should it move?",
+      "NotMoving": "Are the pictures above moving? If they stand still, animations may be switched off on this computer. Choose Always move, or switch them on in the system.",
+      "Asked": "Animations are switched off on this computer, so the pictures above stand still. To see effects and actions, choose Always move here, or switch them on: in Windows under Settings, Accessibility, Visual effects, Animation effects.",
+      "Later": "You can change this later in Game Settings, Character Stage.",
+      "Done": "Use these"
+    },
+    "SetupName": {
+      "auto": "Automatic (recommended)",
+      "full": "Full",
+      "light": "Light",
+      "basic": "Performance"
+    },
+    "SetupTell": {
+      "auto": "Starts with everything. Shows less when this computer can't keep up.",
+      "full": "Everything: all particles, wet glass, soft focus.",
+      "light": "Less sharp, fewer particles, no wet glass. For laptops.",
+      "basic": "Characters, names and the backdrop. No effects."
+    },
+    "SetupMotion": {
+      "auto": "Moves unless animations are switched off in the system.",
+      "always": "Moves on the stage, whatever the system says.",
+      "still": "No movement and no actions. Easier on the eyes."
+    },
     "CensorHow": {
       "Off": "Show the name",
       "Question": "Question marks",

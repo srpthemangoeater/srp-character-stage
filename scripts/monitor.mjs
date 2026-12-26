@@ -2,6 +2,7 @@
  * The "Players see" screen: a small picture of the live stage in a corner of the GM's screen, while
  * the GM works on a draft. It has a canvas, a painter and a WebGL context of its own.
  */
+import { motion } from "./motion.mjs";
 import { StagePainter } from "./painter.mjs";
 import { placeOf } from "./layout.mjs";
 import { ActionLog } from "./action-log.mjs";
@@ -43,7 +44,7 @@ export class Monitor {
   #paintedAt = -Infinity;
   #unsubscribe = null;
   #hooks = [];
-  #stillness = matchMedia("(prefers-reduced-motion: reduce)");
+  #stillness = motion;
   #place = () => this.#arrange();
   #memory;
   /** Where the GM is dragging it to: { left, top }. */

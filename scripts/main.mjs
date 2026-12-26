@@ -10,10 +10,14 @@ import { attachStageMenu } from "./actor-menu.mjs";
 import { doAction } from "./director-effects.mjs";
 import { SceneColorSync } from "./scene-color.mjs";
 import { sampleColor } from "./color.mjs";
+import { motion } from "./motion.mjs";
+import { SetupWindow } from "./setup.mjs";
 
 const SETTING = "stage";
 const PRESETS = "presets";
 const QUALITY = "quality";
+const MOTION = "motion";
+const SETUP_DONE = "setupDone";
 const STUDIO = "studio";
 
 /** What players see. */
@@ -50,7 +54,41 @@ Hooks.once("init", () => {
     default: "auto",
     onChange: (value) => { if (view) view.quality = value; }
   });
+  game.settings.register(MODULE_ID, MOTION, {
+    name: "SRPSTAGE.Motion.Name",
+    hint: "SRPSTAGE.Motion.Hint",
+    scope: "client",
+    config: true,
+    type: String,
+    choices: { auto: "SRPSTAGE.Motion.auto", always: "SRPSTAGE.Motion.always", still: "SRPSTAGE.Motion.still" },
+    default: "auto",
+    onChange: (value) => { motion.picked = value; }
+  });
+  game.settings.register(MODULE_ID, SETUP_DONE, { scope: "client", config: false, type: Boolean, default: false });
+  game.settings.registerMenu(MODULE_ID, "setup", {
+    name: "SRPSTAGE.Setup.Title",
+    label: "SRPSTAGE.Setup.Open",
+    hint: "SRPSTAGE.Setup.Hint",
+    icon: "fa-solid fa-masks-theater",
+    type: SetupWindow,
+    restricted: false
+  });
+  motion.addEventListener("change", showMotion);
+  motion.picked = game.settings.get(MODULE_ID, MOTION);
 });
+
+/** The styles ask for this class, so that the choice counts for them as well. */
+function showMotion() {
+  document.documentElement.classList.toggle("scs-still", motion.matches);
+}
+
+/** An action was pressed where nothing moves: say why, once. */
+let toldStill = false;
+function tellStill() {
+  if (toldStill || !game.user.isGM) return;
+  toldStill = true;
+  ui.notifications.info(game.i18n.localize("SRPSTAGE.Motion.StillHere"));
+}
 
 function saveFailed(e) {
   console.error(`${MODULE_ID} |`, e);
@@ -109,6 +147,7 @@ Hooks.once("ready", () => {
     serverTime: () => game.time.serverTime,
     quality: game.settings.get(MODULE_ID, QUALITY),
     onStepDown: tellOnce,
+    onStill: tellStill,
     warn: (name) => ui.notifications.warn(game.i18n.format("SRPSTAGE.ArtFailed", { name }))
   });
   if (game.user.isGM) {
@@ -135,6 +174,7 @@ Hooks.once("ready", () => {
   // Also after any change (another GM's write can reset it); once sampled the plan is "keep".
   live.subscribe(() => syncSceneColor());
   syncSceneColor();
+  if (!game.settings.get(MODULE_ID, SETUP_DONE)) new SetupWindow().render({ force: true });
 });
 
 // Players see the stage only while a GM is connected.

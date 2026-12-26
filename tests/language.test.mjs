@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { ACTOR_FX, SCENE_FX, AIR, PICTURE, LIGHTS, COLORED, SETTINGS, STYLES, SWATCHES, ARRIVE_KINDS, LEAVE_KINDS, STATUS_FX, ACTION_KINDS, AREAS } from "../scripts/fx-catalog.mjs";
 import { ATS, RIM_SIDES, BACK_STYLES } from "../scripts/state.mjs";
+import { MOTIONS } from "../scripts/motion.mjs";
 import * as presets from "../scripts/presets.mjs";
 
 const read = (dir, ending) => fs.readdirSync(new URL(`../${dir}/`, import.meta.url))
@@ -18,6 +19,10 @@ const keys = new Set(flat(language));
 
 /** What `Group.${...}` can stand for in the scripts. */
 const DYNAMIC = {
+  Motion: MOTIONS,
+  SetupMotion: MOTIONS,
+  SetupName: ["auto", "full", "light", "basic"],
+  SetupTell: ["auto", "full", "light", "basic"],
   Fx: ACTOR_FX,
   SceneFx: SCENE_FX,
   LightFx: LIGHTS,

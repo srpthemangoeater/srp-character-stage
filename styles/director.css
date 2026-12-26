@@ -305,8 +305,7 @@ body:not(.detached) .application.scs-director:is(.minimizing, .minimized, .maxim
 }
 #srp-character-stage-monitor span.scs-shown { opacity: 1; }
 @media (max-width: 620px) { #srp-character-stage-monitor { display: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .scs-director .scs-switch,
-  .scs-director .scs-switch::after,
-  #srp-character-stage-monitor span { transition: none; }
-}
+/* still pictures: see motion.mjs */
+:where(.scs-still) .scs-director .scs-switch,
+:where(.scs-still) .scs-director .scs-switch::after,
+:where(.scs-still) #srp-character-stage-monitor span { transition: none; }

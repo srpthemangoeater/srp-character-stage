@@ -98,7 +98,27 @@ Each person can choose what the stage costs on their computer: **Game Settings >
 
 A GM can use the whole Director with Performance too. The tiles then show plain pictures, and the **Players see** screen is left out.
 
-With "reduce motion" switched on in the system, the stage shows still pictures.
+The first time each person opens a world with this module, a small window asks for this and shows a moving example of every choice. **Open the setup** in the same settings shows it again.
+
+## Nothing moves?
+
+**What you see:** rain, snow and particles are there but frozen, pictures change at once instead of fading, and pressing an **Action** does nothing.
+
+**The likely reason:** animations are switched off on that computer. The stage follows that setting, because some people switch it off to avoid motion sickness. It is about each person's own computer, so one player can see still pictures while everyone else sees them move.
+
+**What to do**, one of these:
+
+- In Foundry: **Game Settings > Configure Settings > Character Stage > Motion > Always move**. This changes the stage only.
+- In the system, then reload Foundry:
+  - Windows 11: **Settings > Accessibility > Visual effects > Animation effects** on.
+  - Windows 10: **Settings > Ease of Access > Display > Show animations in Windows** on.
+  - macOS: **System Settings > Accessibility > Display** (or **Motion**) **> Reduce motion** off.
+
+**To check:** press F12 in the browser, open the Console and enter `matchMedia("(prefers-reduced-motion: reduce)").matches`. `true` means that animations are switched off.
+
+**If it says `false`:** look at **Stage quality**. With **Performance** there are no effects at all, and **Automatic** can go down to it on a slow computer. With **Light**, film grain stands still.
+
+**Motion** has three choices: **Follow this computer** (the usual one), **Always move** and **Still pictures**.
 
 ## Good to know
 

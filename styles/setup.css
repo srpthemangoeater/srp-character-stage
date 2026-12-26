@@ -1,0 +1,34 @@
+/* The window of the first time. Colours are Foundry's own, for dark and light alike. */
+.scs-setup { --scs-line: color-mix(in srgb, var(--color-text-primary) 22%, transparent); max-width: 96vw; }
+.scs-setup .window-content { gap: 10px; overflow-y: auto; max-height: calc(100vh - 80px); }
+.scs-setup h3 { margin: 0; border: 0; font-size: var(--font-size-18); }
+.scs-setup :is(strong, small) { display: block; }
+.scs-setup small { color: var(--color-text-secondary); font-size: var(--font-size-13); line-height: 1.35; }
+.scs-setup-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.scs-setup-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.scs-setup :is(.scs-setup-card, .scs-setup-move) { padding: 8px; border: 1px solid var(--scs-line); border-radius: 6px; line-height: 1.3; cursor: pointer; }
+.scs-setup :is(.scs-setup-card, .scs-setup-move):hover { border-color: var(--color-warm-1); }
+.scs-setup :is(.scs-setup-card, .scs-setup-move):has(:checked) { border-color: var(--color-warm-2); outline: 2px solid var(--color-warm-2); }
+.scs-setup :is(.scs-setup-card, .scs-setup-move):has(:focus-visible) { outline: 2px solid var(--color-warm-1); outline-offset: 2px; }
+.scs-setup-card { position: relative; }
+.scs-setup-card input { position: absolute; opacity: 0; pointer-events: none; }
+.scs-setup-card strong { margin: 8px 0 2px; }
+.scs-setup-move { display: flex; align-items: flex-start; gap: 8px; }
+.scs-setup-move input { flex: none; margin: 2px 0 0; }
+.scs-setup-picture { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 4px; background: #14141c; }
+.scs-setup-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scs-setup-dark .scs-setup-picture canvas { display: none; }
+.scs-setup-picture img { position: absolute; border: 0; }
+.scs-setup-back { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scs-setup-who { left: 50%; bottom: 0; height: 95%; max-width: none; transform: translateX(-50%); }
+.scs-setup .scs-setup-note { display: flex; gap: 8px; margin: 0; line-height: 1.4; }
+.scs-setup-note i { margin-top: 3px; }
+.scs-setup-asked { padding: 8px 10px; border: 1px solid var(--color-level-warning, #ee9b3a); border-radius: 6px; }
+.scs-setup-asked i { color: var(--color-level-warning, #ee9b3a); }
+.scs-setup footer { display: flex; align-items: center; gap: 12px; }
+.scs-setup footer p { flex: 1; margin: 0; color: var(--color-text-secondary); }
+.scs-setup footer button { flex: none; width: auto; padding: 0 18px; }
+@media (max-width: 760px) {
+  .scs-setup-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scs-setup-moves { grid-template-columns: 1fr; }
+}

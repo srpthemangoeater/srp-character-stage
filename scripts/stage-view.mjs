@@ -4,6 +4,7 @@
  * (what the GM clicks and drags) and a name plate. Where the canvas can't be used, or can't read a
  * file, the DOM renderer paints into the boxes instead.
  */
+import { motion } from "./motion.mjs";
 import { shouldShow } from "./store.mjs";
 import { placeOf } from "./layout.mjs";
 import { rankOf } from "./state.mjs";
@@ -70,9 +71,10 @@ export class StageView {
   /** Frames painted since the backdrop's file was loaded. */
   #backdropFrames = 0;
   #resizes;
-  #stillness = matchMedia("(prefers-reduced-motion: reduce)");
+  #stillness = motion;
   #quality;
   #onStepDown;
+  #onStill;
   #preparing = false;
   #wasStudio = false;
   /** The stage as this client shows it now. */
@@ -96,8 +98,9 @@ export class StageView {
    * @param {(name: string) => void} [options.warn]  tell the GM that someone's art can't be loaded
    * @param {"auto"|"full"|"light"|"basic"} [options.quality]
    * @param {() => void} [options.onStepDown]  "auto" has just gone down because this computer is too slow
+   * @param {() => void} [options.onStill]  something would have happened, but the stage shows still pictures here
    */
-  constructor({ store, isGM, hasActiveGM, serverTime = Date.now, warn = () => {}, quality = "auto", onStepDown = () => {} }) {
+  constructor({ store, isGM, hasActiveGM, serverTime = Date.now, warn = () => {}, quality = "auto", onStepDown = () => {}, onStill = () => {} }) {
     this.#store = store;
     this.#isGM = isGM;
     this.#hasActiveGM = hasActiveGM;
@@ -105,6 +108,7 @@ export class StageView {
     this.#warn = warn;
     this.#quality = new Quality(quality);
     this.#onStepDown = onStepDown;
+    this.#onStill = onStill;
     this.#build();
     this.#unsubscribe = store.subscribe((s) => this.render(s));
     this.render(store.state);
@@ -195,7 +199,8 @@ export class StageView {
 
   /** Let something happen to an actor on this client only. @param {string} kind  an ACTION_KINDS slug */
   act(actorId, kind) {
-    if (this.#basic || !this.#stage.open || this.#stillness.matches || document.hidden) return;
+    if (this.#basic || !this.#stage.open || document.hidden) return;
+    if (this.#stillness.matches) return void this.#onStill();
     if (this.#actors.get(actorId)?.artPlace === "canvas") this.#painter.act(actorId, kind);
     else this.#domPixels.act(actorId, kind);
   }

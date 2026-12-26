@@ -1,5 +1,6 @@
 /* Here and not in module.json: Foundry reads that only when it starts, so a new entry there would need a restart. */
 @import url("director.css");
+@import url("setup.css");
 
 /* SRP Character Stage: above the canvas and token HUD, below Foundry's windows and UI columns.
    The view sets --scs-t-… and --scs-move on this element: every time comes from tempo.mjs. */
@@ -229,11 +230,10 @@
 #srp-character-stage.scs-painted .scs-actor.scs-in.scs-spot { transform: translateX(-50%); }
 /* Art in a box that the canvas can take over: it fades out over the canvas. */
 #srp-character-stage .scs-actor.scs-yielding .scs-motion { opacity: 0; transition: opacity var(--scs-t-art) ease-out; }
-@media (prefers-reduced-motion: reduce) {
-  #srp-character-stage.scs-painted,
-  #srp-character-stage .scs-backdrop-media,
-  #srp-character-stage .scs-actor.scs-yielding .scs-motion { transition: none; }
-}
+/* still pictures: see motion.mjs */
+:where(.scs-still) #srp-character-stage.scs-painted,
+:where(.scs-still) #srp-character-stage .scs-backdrop-media,
+:where(.scs-still) #srp-character-stage .scs-actor.scs-yielding .scs-motion { transition: none; }
 
 /* Basic quality: no canvas, and nothing that moves but short fades. */
 #srp-character-stage.scs-basic .scs-canvas { display: block; }
